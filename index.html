@@ -72,15 +72,16 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .btn:hover{border-color:var(--blue)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1020)}
 .btn.ghost{background:none}
-.mapbox{position:relative;flex:1;background:var(--sea);min-height:340px}
-.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.dep{stroke:var(--depline);stroke-width:.7;vector-effect:non-scaling-stroke;transition:fill .35s,opacity .3s;cursor:pointer}
+.mapbox{position:relative;flex:1;background:var(--sea);min-height:340px;overflow:hidden;contain:paint}
+.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transform-origin:0 0}
+.dep{stroke:var(--depline);transition:fill .35s,opacity .3s;cursor:pointer}
 .dep.dim{opacity:.28}
 .dep.off{opacity:.22;pointer-events:none}
-.rmesh{fill:none;stroke:light-dark(#3d4658,#c9d1de);stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.75}
-.hov{fill:none;stroke:var(--ink);stroke-width:1.8;vector-effect:non-scaling-stroke;pointer-events:none}
-.selp{fill:none;stroke:var(--blue);stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
-.frame rect{fill:var(--card);stroke:var(--line);vector-effect:non-scaling-stroke}
+.rmesh{fill:none;stroke:light-dark(#3d4658,#c9d1de);pointer-events:none;opacity:.75}
+.hov{fill:none;stroke:var(--ink);pointer-events:none}
+.selp{fill:none;stroke:var(--blue);pointer-events:none}
+.frame rect{fill:var(--card);stroke:var(--line)}
+.shadow{fill:#0b1a3a;opacity:.13;pointer-events:none}
 .frame text{font:700 12px Sora,sans-serif;fill:var(--mute)}
 .lbl{font-family:Sora,sans-serif;font-weight:700;fill:light-dark(#151a24,#f4f6fa);stroke:light-dark(#ffffffcc,#0f1217cc);paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;font-weight:700;white-space:pre;line-height:1.4;opacity:0;transition:opacity .15s;z-index:5}
@@ -200,7 +201,7 @@ td.t{color:var(--mute);font-size:14px}
 tr.go{cursor:pointer}tr.go:hover td{background:var(--bg)}
 .reset{margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
 mark{background:#ffe27a;color:#151a24;border-radius:3px}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hpic{order:-1;min-height:360px}.hpic img{object-position:60% 25%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}.htext{padding-top:8px}}@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr);height:auto}.mapbox{height:72vw;max-height:560px;flex:none}.listcard{height:440px;flex:none}.gprog{margin-left:0}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hpic{order:-1;min-height:360px}.hpic img{object-position:60% 25%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}.htext{padding-top:8px}}@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr);height:auto}.mapbox{height:72vw;max-height:560px;flex:none}.listcard{height:auto;flex:none;overflow:visible}.listcard .list{overflow:visible;flex:none}.lhead{position:sticky;top:var(--toph,0px);z-index:5;background:var(--card);border-radius:18px 18px 0 0}.gprog{margin-left:0}}
 @media(max-width:600px){.zbtns button{width:36px;height:36px;font-size:17px}.choices{grid-template-columns:minmax(0,1fr)}.sheet .num{width:66px;height:66px;font-size:26px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font:400 13px "Atkinson Hyperlegible"}.nav-l{display:none}.brand span{font-size:16px}}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
 button,a,summary,.dep{-webkit-tap-highlight-color:transparent}
@@ -209,6 +210,7 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
 .seg{flex-wrap:wrap}
 .peek{display:none}
 @media(max-width:900px){
+ .lbl,.row b{font-weight:500}
  .mapbox{height:auto;aspect-ratio:1000/860;max-height:none;min-height:0}
  .peek{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);min-height:62px}
  .peek .pn{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#151a24;flex:none}
@@ -237,7 +239,6 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
  select,.search,input{font-size:16px}
  .legend{flex-wrap:nowrap;overflow-x:auto;font-size:12px;padding:8px 10px;scrollbar-width:none}.legend::-webkit-scrollbar{display:none}.legend span{flex:none}
  .sheet{padding:14px}.sheet h2{font-size:20px}.tipbox{font-size:14px}
- .listcard{height:min(460px,70dvh)}
  .qhead h1{font-size:28px}.qhead p{font-size:15px}
  .step{padding:14px;margin-bottom:10px}.step h3{margin-bottom:10px}
  .mode{padding:12px}
@@ -487,55 +488,68 @@ function record(c,ok){const s=S.st[c]||{c:0,w:0,s:0};if(ok){s.c++;s.s++}else{s.w
 const LAY={
   L:{W:1000,H:860,metro:[[215,14],[988,846]],ins:["971","972","973","974","976"].map((c,i)=>({c,x:10,y:12+i*168,w:180,h:156})),fs:12},
   P:{W:1000,H:1080,metro:[[12,12],[988,846]],ins:["971","972","973","974","976"].map((c,i)=>({c,x:10+i*198,y:866,w:188,h:200})),fs:24}};
-const GEOS={L:{},P:{}},RMESHS={};let FE=[],GEO_OK=false;
+const GEOS={L:{},P:{}},RMESHS={},SHADOWS={},SHADOWM={};let FE=[],GEO_OK=false;
 const GEO=GEOS.L;
 const layNow=()=>window.innerWidth<640?"P":"L";
 function rewind(f){ if(d3.geoArea(f)>2*Math.PI){const g=f.geometry;const rv=p=>p.map(r=>r.slice().reverse());if(g.type==="Polygon")g.coordinates=rv(g.coordinates);else g.coordinates=g.coordinates.map(rv)} return f}
+const dg=pr=>{const g=d3.geoPath(pr);return g.digits?g.digits(1):g};
 function buildGeo(topo){
   const key=Object.keys(topo.objects)[0],obj=topo.objects[key];
   FE=topojson.feature(topo,obj).features.map(f=>{f.code=String(f.id||f.properties.code);return rewind(f)}).filter(f=>BY[f.code]);
   const metro={type:"FeatureCollection",features:FE.filter(f=>!BY[f.code].drom)};
+  const land=topojson.merge(topo,obj.geometries.filter(g=>{const d=BY[String(g.id||g.properties?.code)];return d&&!d.drom}));
   const reg=id=>BY[String(id)]?.r;
   const mesh=topojson.mesh(topo,obj,(a,b)=>a!==b&&reg(a.id)&&reg(b.id)&&reg(a.id)!==reg(b.id)&&!BY[String(a.id)].drom);
   for(const L of ["L","P"]){const cfg=LAY[L],G=GEOS[L];
-    const gM=d3.geoPath(d3.geoConicConformal().parallels([44,49]).rotate([-3,0]).fitExtent(cfg.metro,metro));
+    const gM=dg(d3.geoConicConformal().parallels([44,49]).rotate([-3,0]).fitExtent(cfg.metro,metro));
     const top=L==="P"?cfg.fs+18:26;
-    FE.forEach(f=>{let g=gM;const ins=cfg.ins.find(i=>i.c===f.code);if(ins)g=d3.geoPath(d3.geoMercator().fitExtent([[ins.x+10,ins.y+top],[ins.x+ins.w-10,ins.y+ins.h-10]],f));
+    FE.forEach(f=>{let g=gM;const ins=cfg.ins.find(i=>i.c===f.code);if(ins)g=dg(d3.geoMercator().fitExtent([[ins.x+10,ins.y+top],[ins.x+ins.w-10,ins.y+ins.h-10]],f));
       G[f.code]={d:g(f),c:g.centroid(f),b:g.bounds(f),a:g.area(f)}});
-    RMESHS[L]=gM(mesh)||""}
+    RMESHS[L]=gM(mesh)||"";SHADOWM[L]=gM(land)||"";SHADOWS[L]=SHADOWM[L]+FE.filter(f=>BY[f.code].drom).map(f=>G[f.code].d).join("")}
   GEO_OK=true;
 }
-let mapN=0;
+let mapN=0;const NARROW=matchMedia("(max-width:900px)");
 function makeMap(host,o){
   const id="m"+(++mapN);host.querySelector(".maperr")?.remove();
   const L=layNow(),cfg=LAY[L],G=GEOS[L],W=cfg.W,H=cfg.H;
-  host.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte des départements français"><defs><filter id="${id}s" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0b1a3a" flood-opacity=".22"/></filter></defs><g class="zl"><g class="frames"></g><g class="land" filter="url(#${id}s)"></g><path class="rmesh"></path><path class="hov"></path><path class="selp"></path><g class="labels"></g></g></svg><div class="tip"></div><div class="zbtns"><button aria-label="Zoomer" data-z="in">+</button><button aria-label="Dézoomer" data-z="out">−</button><button aria-label="Vue entière" data-z="reset" style="font-size:15px">⤢</button></div>`);
+  host.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte des départements français"><g class="zl"><g class="frames"></g><path class="shadow" transform="translate(0 3)"></path><g class="land"></g><path class="rmesh"></path><path class="hov"></path><path class="selp"></path><g class="labels"></g></g></svg><div class="tip"></div><div class="zbtns"><button aria-label="Zoomer" data-z="in">+</button><button aria-label="Dézoomer" data-z="out">−</button><button aria-label="Vue entière" data-z="reset" style="font-size:15px">⤢</button></div>`);
   const svg=d3.select(host).select("svg"),zl=svg.select(".zl"),tip=host.querySelector(".tip");
   const fr=zl.select(".frames").selectAll("g").data(cfg.ins).join("g").attr("class","frame");
   fr.append("rect").attr("x",d=>d.x).attr("y",d=>d.y).attr("width",d=>d.w).attr("height",d=>d.h).attr("rx",L==="P"?18:12);
   fr.append("text").attr("x",d=>d.x+10).attr("y",d=>d.y+cfg.fs+5).attr("font-size",cfg.fs).text(d=>L==="P"?d.c+" "+BY[d.c].n.replace("La ",""):d.c+" "+BY[d.c].n);
-  zl.select(".rmesh").attr("d",RMESHS[L]);
+  zl.select(".rmesh").attr("d",RMESHS[L]);zl.select(".shadow").attr("d",SHADOWS[L]);
   const paths=zl.select(".land").selectAll("path").data(FE).join("path").attr("class","dep").attr("d",f=>G[f.code].d);
   const labels=zl.select(".labels").selectAll("text").data(FE).join("text").attr("class","lbl").attr("x",f=>G[f.code].c[0]).attr("y",f=>G[f.code].c[1]).text(f=>f.code);
-  let k=1,showL=true,lblOK=()=>true;
+  let k=1,showL=true,lblOK=()=>true;const hov=zl.select(".hov"),selp=zl.select(".selp"),hovP=()=>hov,selP=()=>selp;
   const frames=zl.select(".frames");
   /* tailles en pixels écran, quel que soit l'écran : 11 px de texte, numéros masqués si le département fait moins de ~20×20 px */
-  const upL=()=>{const sc=(svg.node().clientWidth||W)/W,u=sc*k;frames.attr("opacity",Math.max(.12,Math.min(1,1.6-k*.6)));
-    labels.attr("font-size",11.5/u).attr("stroke-width",3/u).attr("display",f=>showL&&lblOK(f.code)&&G[f.code].a*u*u>380?null:"none")};
+  const svgEl=svg.node(),land=zl.select(".land"),rmesh=zl.select(".rmesh");
+  const geom=()=>{const cw=svgEl.clientWidth||W,ch=svgEl.clientHeight||H,sc=Math.min(cw/W,ch/H);return {sc,ox:(cw-W*sc)/2,oy:(ch-H*sc)/2}};
+  const upL=()=>{const u=geom().sc*k;frames.attr("opacity",Math.max(.12,Math.min(1,1.6-k*.6)));
+    land.attr("stroke-width",.7/u);rmesh.attr("stroke-width",1.3/u);hovP().attr("stroke-width",1.8/u);selP().attr("stroke-width",3/u);frames.selectAll("rect").attr("stroke-width",1/u);
+    labels.attr("font-size",11.5/u).attr("stroke-width",(NARROW.matches?2:3)/u).attr("display",f=>showL&&lblOK(f.code)&&G[f.code].a*u*u>380?null:"none")};
   const touchAct=()=>svg.style("touch-action",k>1.01?"none":"pan-y");
   /* au doigt, à l'échelle 1 : un seul doigt fait défiler la page ; deux doigts zooment ; une fois zoomé, un doigt déplace la carte */
   const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).clickDistance(6).tapDistance(12)
     .filter(e=>(!e.ctrlKey||e.type==="wheel")&&!e.button&&!(e.type==="touchstart"&&k<=1.01))
-    .on("zoom",e=>{zl.attr("transform",e.transform);k=e.transform.k;upL();touchAct()});
+    .on("zoom",e=>{cur=e.transform;k=cur.k;touchAct();if(!raf)raf=requestAnimationFrame(frame)})
+    .on("end",()=>{if(pin)return;if(raf){cancelAnimationFrame(raf);raf=0}commit()});
+  /* Pendant le geste, on déplace une « photo » de la carte (transform CSS, gérée par la puce graphique) ;
+     la carte n'est vraiment redessinée qu'à la fin du geste, ou si la photo ne couvre plus assez l'écran. */
+  let T0=d3.zoomIdentity,cur=T0,raf=0,pin=null;
+  function commit(){T0=cur;zl.attr("transform",T0);svgEl.style.transform="";svgEl.style.willChange="";upL()}
+  function frame(){raf=0;const r=cur.k/T0.k,{sc,ox,oy}=geom(),tx=(1-r)*ox+sc*(cur.x-r*T0.x),ty=(1-r)*oy+sc*(cur.y-r*T0.y);
+    if(r<.8||r>1.8||Math.abs(tx)>svgEl.clientWidth*.3||Math.abs(ty)>svgEl.clientHeight*.3){commit();return}
+    svgEl.style.willChange="transform";svgEl.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${r})`}
   svg.call(zoom).on("dblclick.zoom",null);touchAct();
   /* pincement de départ (à l'échelle 1, d3 laisse passer les gestes pour que la page défile) */
-  {const n=svg.node();let pin=null;const mid=t=>({clientX:(t[0].clientX+t[1].clientX)/2,clientY:(t[0].clientY+t[1].clientY)/2}),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  {const n=svg.node();const mid=t=>({clientX:(t[0].clientX+t[1].clientX)/2,clientY:(t[0].clientY+t[1].clientY)/2}),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
    n.addEventListener("touchstart",e=>{if(e.touches.length===2&&k<=1.01){const t0=d3.zoomTransform(n);pin={d:dist(e.touches),t0,w:t0.invert(d3.pointer(mid(e.touches),n))}}},{passive:true});
    n.addEventListener("touchmove",e=>{if(!pin||e.touches.length<2)return;e.preventDefault();const k1=Math.max(1,Math.min(14,pin.t0.k*dist(e.touches)/pin.d)),p=d3.pointer(mid(e.touches),n);
      svg.call(zoom.transform,d3.zoomIdentity.translate(p[0]-k1*pin.w[0],p[1]-k1*pin.w[1]).scale(k1))},{passive:false});
-   const end=e=>{if(e.touches.length<2)pin=null};n.addEventListener("touchend",end);n.addEventListener("touchcancel",end)}
+   const end=e=>{if(e.touches.length<2&&pin){pin=null;if(raf){cancelAnimationFrame(raf);raf=0}commit()}};n.addEventListener("touchend",end);n.addEventListener("touchcancel",end)}
   const ro=new ResizeObserver(upL);ro.observe(svg.node());
-  const hov=zl.select(".hov"),selp=zl.select(".selp");
+
   paths.on("pointerenter",(e,f)=>{if(e.pointerType==="touch")return;hov.attr("d",G[f.code].d);const d=BY[f.code];tip.textContent=o.tip?o.tip(d):d.c+" · "+d.n;tip.style.opacity=o.noTip?0:1})
    .on("pointermove",e=>{if(e.pointerType==="touch")return;const r=host.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+tip.offsetWidth>r.width-8)x-=tip.offsetWidth+28;if(y+tip.offsetHeight>r.height-8)y-=tip.offsetHeight+28;tip.style.left=x+"px";tip.style.top=y+"px"})
    .on("pointerleave",()=>{hov.attr("d",null);tip.style.opacity=0})
@@ -568,6 +582,7 @@ window.addEventListener("hashchange",()=>{showTab(location.hash.slice(1));window
 
 /* ---------- Explorer ---------- */
 const TOUCH=matchMedia("(pointer:coarse)").matches;
+{const top=document.querySelector(".top");if(top)new ResizeObserver(()=>document.documentElement.style.setProperty("--toph",(getComputedStyle(top).position==="sticky"?top.offsetHeight:0)+"px")).observe(top)}
 function renderPeek(){const d=BY[EX.sel],el=$("#exPeek");
   el.innerHTML=d?`<div class="pn" style="background:${R[d.r].c}">${esc(d.c)}</div><div class="pt"><b>${esc(d.n)}</b><small>${esc(d.p)} · ${esc(R[d.r].n)}</small></div><button class="btn" id="peekGo">Fiche</button>`
    :`<span class="hint">${TOUCH?"Touchez":"Cliquez sur"} un département pour voir son nom, sa préfecture et sa région.</span>`;
@@ -600,13 +615,15 @@ function renderList(){const v=exVisible(),l=$("#exList"),top=l.scrollTop;$("#exC
   else l.innerHTML=REGS.map(r=>{const ds=v.filter(d=>d.r===r);if(!ds.length)return "";const all=D.filter(d=>d.r===r),m=mastered(all.map(d=>d.c)),pct=Math.round(m/all.length*100),open=EX.q||EX.reg===r||EX.open.has(r);
     return `<details class="reg" data-r="${r}" ${open?"open":""}><summary><i class="sw" style="background:${R[r].c}"></i><span><b>${esc(R[r].n)}</b><small>Chef-lieu : ${esc(R[r].cl)} · ${all.length} dép.${R[r].drom?" · DROM":""}</small></span><span class="rp">${m}/${all.length}<span class="bar"><i style="width:${pct}%;${pct===100?"background:var(--gold)":""}"></i></span></span></summary><div class="rbody"><div class="rtip"><b>Astuce régionale :</b> ${esc(R[r].t)}</div>${ds.map(d=>rowH(d,1)).join("")}</div></details>`}).join("");
   l.scrollTop=top}
-function setOrder(o){EX.order=o;document.querySelectorAll("[data-order]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.order===o));renderList();scrollRow()}
-function scrollRow(){const r=$(`#exList .row[data-c="${EX.sel}"]`),l=$("#exList");if(!r||!r.offsetParent)return;const rt=r.getBoundingClientRect().top-l.getBoundingClientRect().top+l.scrollTop;if(rt<l.scrollTop||rt+r.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTo({top:rt-l.clientHeight/2+r.offsetHeight/2,behavior:"smooth"})}
+/* mobile : si la liste a raccourci et qu'on est descendu plus bas, revenir en haut de la liste */
+function listTop(){const l=$("#exList");if(l.scrollHeight>l.clientHeight+1)return;const y=l.closest(".listcard").getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toph"))||0)-8;if(y<0)window.scrollTo({top:scrollY+y})}
+function setOrder(o){EX.order=o;document.querySelectorAll("[data-order]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.order===o));renderList();listTop();scrollRow()}
+function scrollRow(){const r=$(`#exList .row[data-c="${EX.sel}"]`),l=$("#exList");if(!r||!r.offsetParent||l.scrollHeight<=l.clientHeight+1)return;const rt=r.getBoundingClientRect().top-l.getBoundingClientRect().top+l.scrollTop;if(rt<l.scrollTop||rt+r.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTo({top:rt-l.clientHeight/2+r.offsetHeight/2,behavior:"smooth"})}
 function select(c,{zoom=false}={}){EX.sel=c;if(EX.order==="reg"){const dt=$(`#exList details[data-r="${BY[c].r}"]`);if(dt&&!dt.open){dt.open=true;EX.open.add(BY[c].r)}}document.querySelectorAll("#exList .row").forEach(r=>r.setAttribute("aria-current",r.dataset.c===c));renderSheet();if(exMap){exMap.select(c);if(zoom)exMap.zoomTo([c],BY[c].drom?3:5,.35)}scrollRow()}
 function step(n){const v=exVisible();if(!v.length)return;let i=v.findIndex(d=>d.c===EX.sel);i=i<0?0:(i+n+v.length)%v.length;select(v[i].c,{zoom:true})}
 $("#exList").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)select(r.dataset.c,{zoom:true})});
 $("#exList").addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();step(e.key==="ArrowDown"?1:-1);$(`#exList .row[data-c="${EX.sel}"]`)?.focus()}});
-$("#exSearch").addEventListener("input",e=>{EX.q=e.target.value;renderList()});
+$("#exSearch").addEventListener("input",e=>{EX.q=e.target.value;renderList();listTop()});
 document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>setOrder(b.dataset.order));
 $("#exList").addEventListener("click",e=>{const sm=e.target.closest("summary");if(!sm)return;const dt=sm.parentElement,r=dt.dataset.r;setTimeout(()=>{if(dt.open){EX.open.add(r);if(exMap&&!EX.reg)exMap.zoomTo(D.filter(d=>d.r===r).map(d=>d.c),6)}else EX.open.delete(r)},0)});
 document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{EX.color=b.dataset.color;document.querySelectorAll("[data-color]").forEach(x=>x.setAttribute("aria-pressed",x===b));paintEx()});
@@ -620,7 +637,7 @@ const MODES={map:{n:"Trouver sur la carte",d:"Un nom, un numéro ou une préfect
  sort:{n:"Le grand tri des régions",d:"Un département s'affiche : cliquez sa région. Toute la France uniquement.",i:'<rect x="4" y="6" width="16" height="14" rx="4" fill="#8fd3b6"/><rect x="24" y="6" width="16" height="14" rx="4" fill="#f2b880"/><rect x="4" y="24" width="16" height="14" rx="4" fill="#9cc3f0"/><rect x="24" y="24" width="16" height="14" rx="4" fill="#1f4fd1"/>'}};
 const TYPES={n2name:["num","name","Numéro → Nom"],name2n:["name","num","Nom → Numéro"],d2p:["name","pref","Département → Préfecture"],p2d:["pref","name","Préfecture → Département"],mix:[0,0,"Mixte"]};
 const F={num:{l:"Numéro",v:d=>d.c},name:{l:"Département",v:d=>d.n},pref:{l:"Préfecture",v:d=>d.p}};
-const Q={s:Object.assign({mode:"map",type:"mix",fmt:"qcm",zone:"ALL",len:10},S.quiz||{}),phase:"setup",deck:[],i:0,ok:0,errs:[],cur:null,lock:false,timer:0};
+const Q={s:Object.assign({mode:"map",type:"mix",fmt:"qcm",zone:"ALL",len:10},S.quiz||{},{type:"mix"}),phase:"setup",deck:[],i:0,ok:0,errs:[],cur:null,lock:false,timer:0};
 let qMap=null;
 const zoneCodes=z=>z==="ALL"?D.map(d=>d.c):z==="DROM"?D.filter(d=>d.drom).map(d=>d.c):D.filter(d=>d.r===z).map(d=>d.c);
 const zoneName=z=>z==="ALL"?"Toute la France":z==="DROM"?"Outre-mer (DROM)":R[z].n;
@@ -637,16 +654,15 @@ function renderSetup(){const s=Q.s;if(s.mode==="sort")s.zone="ALL";
   <div class="card step"><h3>Questions</h3><div class="opts">
     <span><label class="t">Type</label><span class="seg" role="group" aria-label="Type de question">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${s.type===k}">${t[2]}</button>`).join("")}</span></span>
     ${s.mode==="cards"?`<span><label class="t">Format</label><span class="seg" role="group" aria-label="Format">${[["qcm","QCM 4 choix"],["type","Saisie libre"]].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${s.fmt===k}">${l}</button>`).join("")}</span></span>`:""}
-    <span><label class="t">Longueur</label><span class="seg" role="group" aria-label="Nombre de questions">${[[10,"10"],[20,"20"],[0,"Toute la zone"]].map(([k,l])=>`<button data-len="${k}" aria-pressed="${s.len===k}">${l}</button>`).join("")}</span></span>
   </div><p class="note">${s.mode==="map"?"Sur la carte, on vous montre l'élément de gauche du type choisi (ex. « Préfecture → Département » affiche une préfecture).":s.mode==="sort"?"On affiche l'élément de gauche du type choisi ; vous répondez par la région.":"La saisie libre tolère accents, tirets, majuscules, « St » pour « Saint » et une petite faute de frappe."}</p></div>
   <div class="card step"><h3>Zone d'entraînement</h3><div class="zones">${["ALL",...REGS.filter(r=>!R[r].drom),"DROM"].map(zoneCard).join("")}</div>${s.mode==="sort"?`<p class="note">Le grand tri des régions se joue sur toute la France (18 régions).</p>`:""}</div>
   <div class="reset"><span>Votre progression est enregistrée dans ce navigateur.</span><button class="btn${armed?" pri":""}" id="resetBtn">${armed?"Confirmer : tout effacer ?":"Remettre la progression à zéro"}</button></div>
   <div class="startbar"><button class="btn pri" id="qStart">Commencer · ${esc(zoneName(s.zone))}</button></div>`;
 }
 $("#quiz").addEventListener("click",e=>{const t=e.target.closest("button");if(!t||Q.phase!=="setup")return;const s=Q.s,ds=t.dataset;
-  if(ds.mode)s.mode=ds.mode;else if(ds.type)s.type=ds.type;else if(ds.fmt)s.fmt=ds.fmt;else if(ds.len!=null)s.len=+ds.len;else if(ds.zone)s.zone=ds.zone;else if(t.id==="qStart")return start();else return;
+  if(ds.mode)s.mode=ds.mode;else if(ds.type)s.type=ds.type;else if(ds.fmt)s.fmt=ds.fmt;else if(ds.zone)s.zone=ds.zone;else if(t.id==="qStart")return start();else return;
   S.quiz=s;save();renderSetup()});
-function start(cs){const s=Q.s;Q.deck=cs||buildDeck(zoneCodes(s.zone),s.len);Q.i=0;Q.ok=0;Q.errs=[];Q.phase="play";renderPlay();next()}
+function start(cs){const s=Q.s;Q.deck=cs||buildDeck(zoneCodes(s.zone),20);Q.i=0;Q.ok=0;Q.errs=[];Q.phase="play";renderPlay();next()}
 function renderPlay(){const s=Q.s;
   $("#quiz").innerHTML=`<div class="play${s.mode==="map"?" mapmode":""}"><div class="pbar"><button class="btn ghost" id="qQuit">← Réglages</button><b id="qPos"></b><div class="bar"><i id="qBar"></i></div><span id="qScore"></span></div>
   <div class="card prompt" id="qPrompt"><div class="lab" id="qLab"></div><div class="val" id="qVal"></div><div class="ask" id="qAsk"></div></div>
@@ -721,7 +737,7 @@ async function boot(){
   catch(e){try{topo=JSON.parse($("#fallback-topo").textContent);src="secours"}catch(e2){}}
   if(!topo){$("#exLoad").innerHTML=`<div><b>Impossible de charger les contours</b>Le fichier GeoJSON/TopoJSON est inaccessible et la copie embarquée est illisible. Rechargez la page.</div>`;return}
   try{buildGeo(topo)}catch(e){$("#exLoad").innerHTML=`<div><b>Erreur de lecture de la carte</b>${esc(e.message)}</div>`;return}
-  $("#homeMap").innerHTML=`<svg viewBox="205 5 790 850" aria-hidden="true"><g filter="drop-shadow(0 4px 6px #0b1a3a33)">${FE.filter(f=>!BY[f.code].drom).map(f=>`<path d="${GEO[f.code].d}" fill="${R[BY[f.code].r].c}" stroke="#fff" stroke-width="1.2"/>`).join("")}</g></svg>`;
+  $("#homeMap").innerHTML=`<svg viewBox="205 5 790 850" aria-hidden="true"><path d="${SHADOWM.L}" transform="translate(0 4)" fill="#0b1a3a" opacity=".15"/><g>${FE.filter(f=>!BY[f.code].drom).map(f=>`<path d="${GEO[f.code].d}" fill="${R[BY[f.code].r].c}" stroke="#fff" stroke-width="1.2"/>`).join("")}</g></svg>`;
   buildExMap();
   let rt=0;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const L=layNow();
     if(exMap&&exMap.layout!==L)buildExMap();
