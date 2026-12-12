@@ -83,7 +83,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .frame rect{fill:var(--card);stroke:var(--line)}
 .shadow{fill:#0b1a3a;opacity:.13;pointer-events:none}
 .frame text{font:700 12px Sora,sans-serif;fill:var(--mute)}
-.lbl{font-family:Sora,sans-serif;font-weight:700;fill:light-dark(#151a24,#f4f6fa);stroke:light-dark(#ffffffcc,#0f1217cc);paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lbl{font-family:Sora,sans-serif;font-weight:700;fill:light-dark(#151a24,#f4f6fa);stroke:light-dark(transparent,#0f1217cc);paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;font-weight:700;white-space:pre;line-height:1.4;opacity:0;transition:opacity .15s;z-index:5}
 .zbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:4}
 .zbtns button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700;box-shadow:0 2px 6px #0002}
@@ -105,6 +105,10 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .pill i{width:10px;height:10px;border-radius:50%}
 .empty{grid-column:1/-1;color:var(--mute)}
 .listcard{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.lwrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.rdet{margin:0 8px 8px 64px;padding:8px 11px;background:var(--bg);border-radius:10px;font-size:14px;line-height:1.45}.rdet p{margin:4px 0 0}.rdm{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:13px}.rdm .sw{width:10px;height:10px;border-radius:50%;flex:none}.back{align-self:flex-start}
+#v-liste .listcard{height:auto;flex:none;overflow:visible}#v-liste .list{overflow:visible;flex:none}#v-liste .lhead{position:sticky;top:var(--toph,0px);z-index:5;background:var(--card);border-radius:18px 18px 0 0}
+.golist{display:none}@media(max-width:900px){.golist{display:flex}}.golist{justify-content:space-between;min-height:52px;font-size:16px;padding:12px 18px}
 .lhead{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.lopts{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .search{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
 .lcount{font-size:13px;color:var(--mute);white-space:nowrap}
@@ -210,7 +214,7 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
 .seg{flex-wrap:wrap}
 .peek{display:none}
 @media(max-width:900px){
- .lbl,.row b{font-weight:500}
+ .lbl{font-weight:600}.row b{font-weight:500}
  .mapbox{height:auto;aspect-ratio:1000/860;max-height:none;min-height:0}
  .peek{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);min-height:62px}
  .peek .pn{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#151a24;flex:none}
@@ -219,8 +223,15 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
  .peek .pt small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .peek .hint{color:var(--mute);font-size:14px}
  .peek .btn{min-height:40px;padding:6px 12px;flex:none}
+ .peek{flex-wrap:wrap}.peek .ptip{flex:1 1 100%;margin:2px 0 0;font-size:14px;line-height:1.4;background:var(--bg);border-radius:10px;padding:8px 10px}
+ .sheet .tipbox{display:none}
+ #shPrev,#shNext{display:none}
+ .peek .parr{width:40px;padding:0;font-size:19px}
+ .peek .hint{flex:1}
 }
 @media(max-width:639px){.mapbox{aspect-ratio:1000/1080}}
+/* mobile : carte + astuce visibles ensemble, sans défiler */
+@media(max-width:639px){#exMap{aspect-ratio:auto;height:max(240px,min(calc((100vw - 22px)*1.08),calc(100dvh - 300px)))}}
 @media(max-width:600px){
  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
  .topin{padding:8px 12px;gap:8px;flex-wrap:nowrap}
@@ -234,6 +245,10 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
  body.ingame main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  .ex{gap:10px}
  .tools{gap:6px;padding:8px}.tools .seg button{padding:6px 10px;font-size:13px}.chk{font-size:13px}
+ .mapcard{flex-flow:row wrap}.mapcard>*{flex:1 1 100%}
+ .tools{display:contents}#exRegion{order:0;margin:8px;flex:1 1 calc(100% - 16px)}#exMap{order:1}.peek{order:2}.legend{order:3}
+ .tools .seg{order:4;flex:0 0 auto;margin:0 8px 10px}.tools .chk{order:4;flex:0 0 auto;margin:0 8px 10px auto}
+ .peek{gap:8px;padding:8px 10px;min-height:0}.peek .pn{width:40px;height:40px;font-size:16px}.peek .btn{min-height:38px}.peek .parr{width:50px;min-height:46px;font-size:26px}.peek .ptip{font-size:13.5px;padding:7px 10px}
  #exReset{display:none}
  #exRegion{flex:1 1 100%}
  select,.search,input{font-size:16px}
@@ -272,8 +287,8 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
 <header class="top"><div class="topin">
   <a class="brand" href="#accueil" aria-label="Cocorico, accueil"><img class="logo" src="data:image/jpeg;base64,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" alt="" width="40" height="40"><span>Cocorico<small class="sub" id="brandSub">Départements</small></span></a>
   <nav class="tabs" id="gameNav" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="explorer" aria-selected="true">1. Explorer<span class="nav-l"> &amp; Apprendre</span></button>
-    <button role="tab" data-tab="quiz" aria-selected="false">2. S'entraîner<span class="nav-l"> (Quiz)</span></button>
+    <button role="tab" data-tab="explorer" aria-selected="true">Apprendre</button>
+    <button role="tab" data-tab="quiz" aria-selected="false">S'entraîner<span class="nav-l"> (Quiz)</span></button>
   </nav>
   <div class="gprog" id="gProg"><span><b id="gN">0</b>/101<span class="gpl"> maîtrisés</span></span><div class="bar"><i id="gB" style="width:0"></i></div></div>
 </div></header>
@@ -324,11 +339,18 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
     </div>
     <div class="side">
       <div class="card sheet" id="sheet"></div>
-      <div class="card listcard">
-        <div class="lhead"><input class="search" id="exSearch" type="search" placeholder="Rechercher : 69, Rhône, Lyon…" aria-label="Rechercher un département"><div class="lopts"><div class="seg" role="group" aria-label="Ordre de la liste"><button data-order="num" aria-pressed="true">Ordre numérique</button><button data-order="reg" aria-pressed="false">Par région</button></div><span class="lcount" id="exCount">101</span></div></div>
-        <div class="list" id="exList" role="listbox" aria-label="Départements dans l'ordre numérique"></div>
+      <button class="btn golist" id="goList">Parcourir les 101 départements <span aria-hidden="true">→</span></button>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="view" id="v-liste" hidden>
+  <div class="lwrap">
+    <button class="btn ghost back" id="backMap"><span aria-hidden="true">←</span> Retour à la carte</button>
+    <div class="card listcard">
+      <div class="lhead"><input class="search" id="exSearch" type="search" placeholder="Rechercher : 69, Rhône, Lyon…" aria-label="Rechercher un département"><div class="lopts"><div class="seg" role="group" aria-label="Ordre de la liste"><button data-order="num" aria-pressed="true">Ordre numérique</button><button data-order="reg" aria-pressed="false">Par région</button></div><span class="lcount" id="exCount">101</span></div></div>
+      <div class="list" id="exList" role="listbox" aria-label="Départements dans l'ordre numérique"></div>
   </div>
 </section>
 
@@ -525,47 +547,50 @@ function makeMap(host,o){
   /* tailles en pixels écran, quel que soit l'écran : 11 px de texte, numéros masqués si le département fait moins de ~20×20 px */
   const svgEl=svg.node(),land=zl.select(".land"),rmesh=zl.select(".rmesh");
   const geom=()=>{const cw=svgEl.clientWidth||W,ch=svgEl.clientHeight||H,sc=Math.min(cw/W,ch/H);return {sc,ox:(cw-W*sc)/2,oy:(ch-H*sc)/2}};
-  const upL=()=>{const u=geom().sc*k;frames.attr("opacity",Math.max(.12,Math.min(1,1.6-k*.6)));
+  let lastU=0;const upL=(force)=>{const u=geom().sc*k;if(force!==true&&Math.abs(u-lastU)<1e-6)return;lastU=u;frames.attr("opacity",Math.max(.12,Math.min(1,1.6-k*.6)));
     land.attr("stroke-width",.7/u);rmesh.attr("stroke-width",1.3/u);hovP().attr("stroke-width",1.8/u);selP().attr("stroke-width",3/u);frames.selectAll("rect").attr("stroke-width",1/u);
     labels.attr("font-size",11.5/u).attr("stroke-width",(NARROW.matches?2:3)/u).attr("display",f=>showL&&lblOK(f.code)&&G[f.code].a*u*u>380?null:"none")};
   const touchAct=()=>svg.style("touch-action",k>1.01?"none":"pan-y");
   /* au doigt, à l'échelle 1 : un seul doigt fait défiler la page ; deux doigts zooment ; une fois zoomé, un doigt déplace la carte */
   const zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).clickDistance(6).tapDistance(12)
     .filter(e=>(!e.ctrlKey||e.type==="wheel")&&!e.button&&!(e.type==="touchstart"&&k<=1.01))
-    .on("zoom",e=>{cur=e.transform;k=cur.k;touchAct();if(!raf)raf=requestAnimationFrame(frame)})
-    .on("end",()=>{if(pin)return;if(raf){cancelAnimationFrame(raf);raf=0}commit()});
+    .on("start",e=>{if(e.sourceEvent)glide=false})
+    .on("zoom",e=>{cur=e.transform;k=cur.k;touchAct();if(glide&&!e.sourceEvent){if(raf){cancelAnimationFrame(raf);raf=0}T0=cur;zl.attr("transform",cur);if(svgEl.style.transform){svgEl.style.transform="";svgEl.style.willChange=""}upL();return}if(!raf)raf=requestAnimationFrame(frame)})
+    .on("end",()=>{glide=false;if(pin)return;if(raf){cancelAnimationFrame(raf);raf=0}commit()});
   /* Pendant le geste, on déplace une « photo » de la carte (transform CSS, gérée par la puce graphique) ;
      la carte n'est vraiment redessinée qu'à la fin du geste, ou si la photo ne couvre plus assez l'écran. */
-  let T0=d3.zoomIdentity,cur=T0,raf=0,pin=null;
+  let T0=d3.zoomIdentity,cur=T0,raf=0,pin=null,baseCTM=null,glide=false,linNext=false;
+  /* la « photo » est un transform CSS sur le svg : sans ceci, d3 mesurerait le doigt dans la carte déplacée et la carte tremblerait */
+  const ctm0=SVGSVGElement.prototype.getScreenCTM;svgEl.getScreenCTM=function(){return svgEl.style.transform&&baseCTM?baseCTM:(baseCTM=ctm0.call(svgEl))};
   function commit(){T0=cur;zl.attr("transform",T0);svgEl.style.transform="";svgEl.style.willChange="";upL()}
   function frame(){raf=0;const r=cur.k/T0.k,{sc,ox,oy}=geom(),tx=(1-r)*ox+sc*(cur.x-r*T0.x),ty=(1-r)*oy+sc*(cur.y-r*T0.y);
     if(r<.8||r>1.8||Math.abs(tx)>svgEl.clientWidth*.3||Math.abs(ty)>svgEl.clientHeight*.3){commit();return}
-    svgEl.style.willChange="transform";svgEl.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${r})`}
-  svg.call(zoom).on("dblclick.zoom",null);touchAct();
+    if(!svgEl.style.transform)baseCTM=ctm0.call(svgEl);svgEl.style.willChange="transform";svgEl.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${r})`}
+  zoom.interpolate((a,b)=>linNext?d3.interpolate(a,b):d3.interpolateZoom(a,b));svg.call(zoom).on("dblclick.zoom",null);touchAct();
   /* pincement de départ (à l'échelle 1, d3 laisse passer les gestes pour que la page défile) */
   {const n=svg.node();const mid=t=>({clientX:(t[0].clientX+t[1].clientX)/2,clientY:(t[0].clientY+t[1].clientY)/2}),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
    n.addEventListener("touchstart",e=>{if(e.touches.length===2&&k<=1.01){const t0=d3.zoomTransform(n);pin={d:dist(e.touches),t0,w:t0.invert(d3.pointer(mid(e.touches),n))}}},{passive:true});
    n.addEventListener("touchmove",e=>{if(!pin||e.touches.length<2)return;e.preventDefault();const k1=Math.max(1,Math.min(14,pin.t0.k*dist(e.touches)/pin.d)),p=d3.pointer(mid(e.touches),n);
      svg.call(zoom.transform,d3.zoomIdentity.translate(p[0]-k1*pin.w[0],p[1]-k1*pin.w[1]).scale(k1))},{passive:false});
    const end=e=>{if(e.touches.length<2&&pin){pin=null;if(raf){cancelAnimationFrame(raf);raf=0}commit()}};n.addEventListener("touchend",end);n.addEventListener("touchcancel",end)}
-  const ro=new ResizeObserver(upL);ro.observe(svg.node());
+  const ro=new ResizeObserver(()=>upL(true));ro.observe(svg.node());
 
   paths.on("pointerenter",(e,f)=>{if(e.pointerType==="touch")return;hov.attr("d",G[f.code].d);const d=BY[f.code];tip.textContent=o.tip?o.tip(d):d.c+" · "+d.n;tip.style.opacity=o.noTip?0:1})
    .on("pointermove",e=>{if(e.pointerType==="touch")return;const r=host.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+tip.offsetWidth>r.width-8)x-=tip.offsetWidth+28;if(y+tip.offsetHeight>r.height-8)y-=tip.offsetHeight+28;tip.style.left=x+"px";tip.style.top=y+"px"})
    .on("pointerleave",()=>{hov.attr("d",null);tip.style.opacity=0})
    .on("click",(e,f)=>o.onClick&&o.onClick(f.code));
-  const go=t=>svg.transition().duration(750).ease(d3.easeCubicInOut).call(zoom.transform,t);
+  const go=(t,lin)=>{linNext=glide=!!lin;svg.transition().duration(lin?480:750).ease(d3.easeCubicInOut).call(zoom.transform,t)};
   host.querySelector(".zbtns").addEventListener("click",e=>{const z=e.target.closest("button")?.dataset.z;if(z==="in")svg.transition().duration(300).call(zoom.scaleBy,1.6);if(z==="out")svg.transition().duration(300).call(zoom.scaleBy,1/1.6);if(z==="reset")api.reset()});
   let painter=null,classes={},sel=null;
   const api={
     layout:L,
     paint:fn=>{painter=fn;paths.style("fill",f=>fn(f.code))},
     cls:(name,fn)=>{classes[name]=fn;paths.classed(name,f=>!!fn(f.code))},
-    labels:on=>{showL=on;upL()},
-    labelFilter:fn=>{lblOK=fn;upL()},
+    labels:on=>{showL=on;upL(true)},
+    labelFilter:fn=>{lblOK=fn;upL(true)},
     select:c=>{sel=c;selp.attr("d",c?G[c].d:null)},
-    zoomTo:(codes,maxK=8,pad=.86)=>{const bs=codes.map(c=>G[c].b);const x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]);
-      const kk=Math.max(1,Math.min(maxK,pad/Math.max((x1-x0)/W,(y1-y0)/H)));go(d3.zoomIdentity.translate(W/2,H/2).scale(kk).translate(-(x0+x1)/2,-(y0+y1)/2))},
+    zoomTo:(codes,maxK=8,pad=.86,lin=false)=>{const bs=codes.map(c=>G[c].b);const x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]);
+      const kk=Math.max(1,Math.min(maxK,pad/Math.max((x1-x0)/W,(y1-y0)/H)));let kz=kk;const g=lin&&k>1.5&&kk/k>.6&&kk/k<2.5;if(g)kz=k;go(d3.zoomIdentity.translate(W/2,H/2).scale(kz).translate(-(x0+x1)/2,-(y0+y1)/2),g)},
     reset:()=>go(d3.zoomIdentity),
     destroy:()=>{ro.disconnect();host.querySelectorAll("svg,.tip,.zbtns").forEach(n=>n.remove())},
     state:()=>({painter,classes,sel,showL}),
@@ -575,8 +600,8 @@ function makeMap(host,o){
 }
 
 /* ---------- Onglets ---------- */
-const TABS=["accueil","explorer","quiz"];
-function showTab(t){if(t==="repertoire"){setOrder("reg");t="explorer"}if(!TABS.includes(t))t="accueil";const home=t==="accueil";document.body.classList.toggle("ingame",!home);$("#gameNav").hidden=home;$("#gProg").hidden=home;$("#brandSub").hidden=home;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));TABS.forEach(x=>$("#v-"+x).hidden=x!==t);if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}
+const TABS=["accueil","explorer","liste","quiz"];
+function showTab(t){if(t==="repertoire"){setOrder("reg");t="explorer"}if(t==="liste"&&!NARROW.matches)t="explorer";if(!TABS.includes(t))t="accueil";const home=t==="accueil";document.body.classList.toggle("ingame",!home);$("#gameNav").hidden=home;$("#gProg").hidden=home;$("#brandSub").hidden=home;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===(t==="liste"?"explorer":t)));TABS.forEach(x=>$("#v-"+x).hidden=x!==t);if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){showTab(b.dataset.tab);window.scrollTo({top:0})}});
 window.addEventListener("hashchange",()=>{showTab(location.hash.slice(1));window.scrollTo({top:0})});
 
@@ -584,9 +609,10 @@ window.addEventListener("hashchange",()=>{showTab(location.hash.slice(1));window
 const TOUCH=matchMedia("(pointer:coarse)").matches;
 {const top=document.querySelector(".top");if(top)new ResizeObserver(()=>document.documentElement.style.setProperty("--toph",(getComputedStyle(top).position==="sticky"?top.offsetHeight:0)+"px")).observe(top)}
 function renderPeek(){const d=BY[EX.sel],el=$("#exPeek");
-  el.innerHTML=d?`<div class="pn" style="background:${R[d.r].c}">${esc(d.c)}</div><div class="pt"><b>${esc(d.n)}</b><small>${esc(d.p)} · ${esc(R[d.r].n)}</small></div><button class="btn" id="peekGo">Fiche</button>`
-   :`<span class="hint">${TOUCH?"Touchez":"Cliquez sur"} un département pour voir son nom, sa préfecture et sa région.</span>`;
-  if(d)$("#peekGo").onclick=()=>$("#sheet").scrollIntoView({behavior:"smooth",block:"start"})}
+  const arr=k=>`<button class="btn ghost parr" data-step="${k}" aria-label="${k<0?"Département précédent":"Département suivant"}">${k<0?"←":"→"}</button>`;
+  el.innerHTML=d?`${arr(-1)}<div class="pn" style="background:${R[d.r].c}">${esc(d.c)}</div><div class="pt"><b>${esc(d.n)}</b><small>${esc(d.p)} · ${esc(R[d.r].n)}</small></div>${arr(1)}<p class="ptip"><b>Astuce :</b> ${esc(d.t)}</p>`
+   :`<span class="hint">${TOUCH?"Touchez":"Cliquez sur"} un département, ou parcourez-les dans l'ordre.</span>${arr(1)}`;
+  el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>step(+b.dataset.step));}
 const EX={sel:null,color:"region",reg:"",q:"",order:"num",open:new Set()};let exMap=null;
 $("#exRegion").insertAdjacentHTML("beforeend",REGS.map(r=>`<option value="${r}">${esc(R[r].n)}</option>`).join(""));
 function legend(){$("#exLegend").innerHTML=EX.color==="region"
@@ -597,7 +623,7 @@ function buildExMap(){if(exMap)exMap.destroy();
   exMap.labels($("#exLabels").checked);paintEx();if(EX.sel)exMap.select(EX.sel);if(EX.reg)exMap.zoomTo(D.filter(d=>d.r===EX.reg).map(d=>d.c),6)}
 function paintEx(){if(!exMap)return;exMap.paint(c=>EX.color==="region"?R[BY[c].r].c:SC[status(c)]);exMap.cls("dim",c=>EX.reg&&BY[c].r!==EX.reg);legend()}
 function renderSheet(){renderPeek();const d=BY[EX.sel],el=$("#sheet");
-  if(!d){el.innerHTML=`<div class="num" style="background:var(--blueS);color:var(--blue)">?</div><div><h2>Choisissez un département</h2><p class="meta">${TOUCH?"Touchez la carte ou la liste. Pincez la carte avec deux doigts pour zoomer.":"Cliquez sur la carte ou dans la liste. Les flèches ↑ ↓ du clavier parcourent la liste."}</p></div><div class="tipbox"><b>Méthode :</b> observez une région à la fois (filtre au-dessus de la carte), lisez les astuces, puis testez-vous dans l'onglet 2.</div>`;return}
+  if(!d){el.innerHTML=`<div class="num" style="background:var(--blueS);color:var(--blue)">?</div><div><h2>Choisissez un département</h2><p class="meta">${TOUCH?"Touchez la carte ou la liste. Pincez la carte avec deux doigts pour zoomer.":"Cliquez sur la carte ou dans la liste. Les flèches ↑ ↓ du clavier parcourent la liste."}</p></div><div class="tipbox"><b>Méthode :</b> observez une région à la fois (filtre au-dessus de la carte), lisez les astuces, puis testez-vous dans « S'entraîner ».</div><div class="srow"><button class="btn" id="shStart">Parcourir dans l'ordre →</button></div>`;$("#shStart").onclick=()=>step(1);return}
   const st=status(d.c);
   el.innerHTML=`<div class="num" style="background:${R[d.r].c}">${esc(d.c)}</div><h2>${esc(d.n)}</h2><div class="meta">Préfecture : <b>${esc(d.p)}</b></div><div class="meta">Région : <b>${esc(R[d.r].n)}</b></div>
   <div class="tipbox"><b>Astuce :</b> ${esc(d.t)}</div>
@@ -619,9 +645,20 @@ function renderList(){const v=exVisible(),l=$("#exList"),top=l.scrollTop;$("#exC
 function listTop(){const l=$("#exList");if(l.scrollHeight>l.clientHeight+1)return;const y=l.closest(".listcard").getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toph"))||0)-8;if(y<0)window.scrollTo({top:scrollY+y})}
 function setOrder(o){EX.order=o;document.querySelectorAll("[data-order]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.order===o));renderList();listTop();scrollRow()}
 function scrollRow(){const r=$(`#exList .row[data-c="${EX.sel}"]`),l=$("#exList");if(!r||!r.offsetParent||l.scrollHeight<=l.clientHeight+1)return;const rt=r.getBoundingClientRect().top-l.getBoundingClientRect().top+l.scrollTop;if(rt<l.scrollTop||rt+r.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTo({top:rt-l.clientHeight/2+r.offsetHeight/2,behavior:"smooth"})}
-function select(c,{zoom=false}={}){EX.sel=c;if(EX.order==="reg"){const dt=$(`#exList details[data-r="${BY[c].r}"]`);if(dt&&!dt.open){dt.open=true;EX.open.add(BY[c].r)}}document.querySelectorAll("#exList .row").forEach(r=>r.setAttribute("aria-current",r.dataset.c===c));renderSheet();if(exMap){exMap.select(c);if(zoom)exMap.zoomTo([c],BY[c].drom?3:5,.35)}scrollRow()}
-function step(n){const v=exVisible();if(!v.length)return;let i=v.findIndex(d=>d.c===EX.sel);i=i<0?0:(i+n+v.length)%v.length;select(v[i].c,{zoom:true})}
-$("#exList").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)select(r.dataset.c,{zoom:true})});
+function select(c,{zoom=false}={}){EX.sel=c;if(EX.order==="reg"){const dt=$(`#exList details[data-r="${BY[c].r}"]`);if(dt&&!dt.open){dt.open=true;EX.open.add(BY[c].r)}}document.querySelectorAll("#exList .row").forEach(r=>r.setAttribute("aria-current",r.dataset.c===c));renderSheet();if(exMap){exMap.select(c);if(zoom)exMap.zoomTo([c],BY[c].drom?3:5,.35,true)}scrollRow()}
+/* flèches : ordre des numéros (01, 02, 03…), seulement dans la région choisie s'il y en a une */
+const stepList=()=>D.filter(d=>!EX.reg||d.r===EX.reg).sort((a,b)=>ORDER(a.c)-ORDER(b.c));
+function step(n){const v=stepList();if(!v.length)return;let i=v.findIndex(d=>d.c===EX.sel);i=i<0?(n>0?0:v.length-1):(i+n+v.length)%v.length;select(v[i].c,{zoom:true})}
+/* ordinateur : cliquer un département dans la liste le montre sur la carte voisine.
+   mobile : la liste est sur sa propre page, toucher un département déplie sa fiche sur place */
+$("#exList").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;const c=r.dataset.c;if(!NARROW.matches)return select(c,{zoom:true});
+  const was=r.getAttribute("aria-expanded")==="true";$("#exList .rdet")?.remove();document.querySelectorAll('#exList .row[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false"));select(c);if(was)return;
+  const d=BY[c];r.setAttribute("aria-expanded","true");r.insertAdjacentHTML("afterend",`<div class="rdet"><div class="rdm"><i class="sw" style="background:${R[d.r].c}"></i>${esc(R[d.r].n)}</div>${r.querySelector("em")?"":`<p><b>Astuce :</b> ${esc(d.t)}</p>`}</div>`)});
+$("#goList").onclick=()=>{location.hash="liste"};
+/* la liste vit dans la colonne de droite sur ordinateur, sur sa propre page sur mobile */
+function placeList(){const lc=$(".listcard"),side=$("#v-explorer .side"),wrap=$(".lwrap");if(NARROW.matches){if(lc.parentElement!==wrap)wrap.appendChild(lc)}else{if(lc.parentElement!==side)side.appendChild(lc);if(location.hash==="#liste")showTab("explorer")}}
+NARROW.addEventListener("change",placeList);placeList();
+$("#backMap").onclick=()=>{showTab("explorer");window.scrollTo({top:0})};
 $("#exList").addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();step(e.key==="ArrowDown"?1:-1);$(`#exList .row[data-c="${EX.sel}"]`)?.focus()}});
 $("#exSearch").addEventListener("input",e=>{EX.q=e.target.value;renderList();listTop()});
 document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>setOrder(b.dataset.order));
@@ -635,7 +672,7 @@ $("#exReset").onclick=()=>{EX.reg="";$("#exRegion").value="";paintEx();renderLis
 const MODES={map:{n:"Trouver sur la carte",d:"Un nom, un numéro ou une préfecture s'affiche : cliquez le bon département.",i:'<rect x="4" y="6" width="36" height="32" rx="8" fill="#e6edff"/><path d="M14 13l7 2 6-2 5 6-2 5 2 5-6 4-7-1-5-4 1-6-3-4z" fill="#1f4fd1"/><circle cx="24" cy="22" r="3.5" fill="#10b981"/>'},
  cards:{n:"Fiches & associations",d:"Numéro, nom, préfecture : QCM 4 choix ou saisie au clavier.",i:'<rect x="6" y="8" width="26" height="30" rx="6" fill="#e6edff"/><rect x="12" y="4" width="26" height="30" rx="6" fill="#1f4fd1"/><text x="25" y="25" text-anchor="middle" font-family="Sora" font-weight="700" font-size="12" fill="#fff">69</text>'},
  sort:{n:"Le grand tri des régions",d:"Un département s'affiche : cliquez sa région. Toute la France uniquement.",i:'<rect x="4" y="6" width="16" height="14" rx="4" fill="#8fd3b6"/><rect x="24" y="6" width="16" height="14" rx="4" fill="#f2b880"/><rect x="4" y="24" width="16" height="14" rx="4" fill="#9cc3f0"/><rect x="24" y="24" width="16" height="14" rx="4" fill="#1f4fd1"/>'}};
-const TYPES={n2name:["num","name","Numéro → Nom"],name2n:["name","num","Nom → Numéro"],d2p:["name","pref","Département → Préfecture"],p2d:["pref","name","Préfecture → Département"],mix:[0,0,"Mixte"]};
+const TYPES={mix:[0,0,"Mixte"],n2name:["num","name","Numéro → Nom"],name2n:["name","num","Nom → Numéro"],d2p:["name","pref","Département → Préfecture"],p2d:["pref","name","Préfecture → Département"]};
 const F={num:{l:"Numéro",v:d=>d.c},name:{l:"Département",v:d=>d.n},pref:{l:"Préfecture",v:d=>d.p}};
 const Q={s:Object.assign({mode:"map",type:"mix",fmt:"qcm",zone:"ALL",len:10},S.quiz||{},{type:"mix"}),phase:"setup",deck:[],i:0,ok:0,errs:[],cur:null,lock:false,timer:0};
 let qMap=null;
@@ -651,11 +688,11 @@ function zoneCard(z){const cs=zoneCodes(z),m=mastered(cs),pct=Math.round(m/cs.le
 function renderSetup(){const s=Q.s;if(s.mode==="sort")s.zone="ALL";
   $("#quiz").innerHTML=`<div class="qhead"><div><h1>S'entraîner</h1><p>Réglez votre session, puis lancez-vous. Les départements les moins maîtrisés reviennent plus souvent.</p></div></div>
   <div class="card step"><h3>Mode de jeu</h3><div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode" data-mode="${k}" aria-pressed="${s.mode===k}"><svg viewBox="0 0 44 44" aria-hidden="true">${m.i}</svg><b>${m.n}</b><small>${m.d}</small></button>`).join("")}</div></div>
+  <div class="card step"><h3>Zone d'entraînement</h3><div class="zones">${["ALL",...REGS.filter(r=>!R[r].drom),"DROM"].map(zoneCard).join("")}</div>${s.mode==="sort"?`<p class="note">Le grand tri des régions se joue sur toute la France (18 régions).</p>`:""}</div>
   <div class="card step"><h3>Questions</h3><div class="opts">
     <span><label class="t">Type</label><span class="seg" role="group" aria-label="Type de question">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${s.type===k}">${t[2]}</button>`).join("")}</span></span>
     ${s.mode==="cards"?`<span><label class="t">Format</label><span class="seg" role="group" aria-label="Format">${[["qcm","QCM 4 choix"],["type","Saisie libre"]].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${s.fmt===k}">${l}</button>`).join("")}</span></span>`:""}
   </div><p class="note">${s.mode==="map"?"Sur la carte, on vous montre l'élément de gauche du type choisi (ex. « Préfecture → Département » affiche une préfecture).":s.mode==="sort"?"On affiche l'élément de gauche du type choisi ; vous répondez par la région.":"La saisie libre tolère accents, tirets, majuscules, « St » pour « Saint » et une petite faute de frappe."}</p></div>
-  <div class="card step"><h3>Zone d'entraînement</h3><div class="zones">${["ALL",...REGS.filter(r=>!R[r].drom),"DROM"].map(zoneCard).join("")}</div>${s.mode==="sort"?`<p class="note">Le grand tri des régions se joue sur toute la France (18 régions).</p>`:""}</div>
   <div class="reset"><span>Votre progression est enregistrée dans ce navigateur.</span><button class="btn${armed?" pri":""}" id="resetBtn">${armed?"Confirmer : tout effacer ?":"Remettre la progression à zéro"}</button></div>
   <div class="startbar"><button class="btn pri" id="qStart">Commencer · ${esc(zoneName(s.zone))}</button></div>`;
 }
