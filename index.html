@@ -73,7 +73,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1020)}
 .btn.ghost{background:none}
 .mapbox{position:relative;flex:1;background:var(--sea);min-height:340px;overflow:hidden;contain:paint}
-.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transform-origin:0 0}
+.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transform-origin:0 0;overflow:visible}
 .dep{stroke:var(--depline);transition:fill .35s,opacity .3s;cursor:pointer}
 .dep.dim{opacity:.28}
 .dep.off{opacity:.22;pointer-events:none}
@@ -106,7 +106,8 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .empty{grid-column:1/-1;color:var(--mute)}
 .listcard{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .lwrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.rdet{margin:0 8px 8px 64px;padding:8px 11px;background:var(--bg);border-radius:10px;font-size:14px;line-height:1.45}.rdet p{margin:4px 0 0}.rdm{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:13px}.rdm .sw{width:10px;height:10px;border-radius:50%;flex:none}.back{align-self:flex-start}
+.lreg{display:none;width:100%;min-height:42px}#v-liste .lreg{display:block}
+.lsheet{position:fixed;left:10px;right:10px;bottom:calc(var(--navh,64px) + 10px);z-index:30;max-width:740px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px #00000030;padding:12px;animation:lsIn .22s ease-out}@keyframes lsIn{from{opacity:0;transform:translateY(16px)}}.lsheet .lsh{display:flex;align-items:center;gap:10px}.lsheet .pn{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#151a24;flex:none}.lsheet .pt{flex:1;min-width:0;line-height:1.3}.lsheet .pt b{display:block;font-size:17px}.lsheet .pt small{display:block;color:var(--mute);font-size:13px}.lsheet .lsx{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);color:var(--mute);font-size:22px;line-height:1;flex:none}.lsheet .ptip{margin:10px 0 0;font-size:14px;line-height:1.45;background:var(--bg);border-radius:10px;padding:8px 10px}#v-liste.lsopen .lwrap{padding-bottom:var(--lsh,170px)}.back{align-self:flex-start}
 #v-liste .listcard{height:auto;flex:none;overflow:visible}#v-liste .list{overflow:visible;flex:none}#v-liste .lhead{position:sticky;top:var(--toph,0px);z-index:5;background:var(--card);border-radius:18px 18px 0 0}
 .golist{display:none}@media(max-width:900px){.golist{display:flex}}.golist{justify-content:space-between;min-height:52px;font-size:16px;padding:12px 18px}
 .lhead{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.lopts{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -225,6 +226,8 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
  .peek .btn{min-height:40px;padding:6px 12px;flex:none}
  .peek{flex-wrap:wrap}.peek .ptip{flex:1 1 100%;margin:2px 0 0;font-size:14px;line-height:1.4;background:var(--bg);border-radius:10px;padding:8px 10px}
  .sheet .tipbox{display:none}
+ /* mobile : nom, préfecture, région et astuce sont déjà sous la carte */
+ #sheet{display:none}
  #shPrev,#shNext{display:none}
  .peek .parr{width:40px;padding:0;font-size:19px}
  .peek .hint{flex:1}
@@ -349,9 +352,10 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
   <div class="lwrap">
     <button class="btn ghost back" id="backMap"><span aria-hidden="true">←</span> Retour à la carte</button>
     <div class="card listcard">
-      <div class="lhead"><input class="search" id="exSearch" type="search" placeholder="Rechercher : 69, Rhône, Lyon…" aria-label="Rechercher un département"><div class="lopts"><div class="seg" role="group" aria-label="Ordre de la liste"><button data-order="num" aria-pressed="true">Ordre numérique</button><button data-order="reg" aria-pressed="false">Par région</button></div><span class="lcount" id="exCount">101</span></div></div>
+      <div class="lhead"><input class="search" id="exSearch" type="search" placeholder="Rechercher : 69, Rhône, Lyon…" aria-label="Rechercher un département"><select id="lsRegion" class="lreg" aria-label="Filtrer par région"><option value="">Toutes les régions</option></select><div class="lopts"><div class="seg" role="group" aria-label="Ordre de la liste"><button data-order="num" aria-pressed="true">Ordre numérique</button><button data-order="reg" aria-pressed="false">Par région</button></div><span class="lcount" id="exCount">101</span></div></div>
       <div class="list" id="exList" role="listbox" aria-label="Départements dans l'ordre numérique"></div>
   </div>
+  <div class="lsheet" id="lsheet" role="dialog" aria-label="Département choisi" hidden></div>
 </section>
 
 <section class="view" id="v-quiz" hidden><div class="qwrap" id="quiz"></div></section>
@@ -564,7 +568,7 @@ function makeMap(host,o){
   const ctm0=SVGSVGElement.prototype.getScreenCTM;svgEl.getScreenCTM=function(){return svgEl.style.transform&&baseCTM?baseCTM:(baseCTM=ctm0.call(svgEl))};
   function commit(){T0=cur;zl.attr("transform",T0);svgEl.style.transform="";svgEl.style.willChange="";upL()}
   function frame(){raf=0;const r=cur.k/T0.k,{sc,ox,oy}=geom(),tx=(1-r)*ox+sc*(cur.x-r*T0.x),ty=(1-r)*oy+sc*(cur.y-r*T0.y);
-    if(r<.8||r>1.8||Math.abs(tx)>svgEl.clientWidth*.3||Math.abs(ty)>svgEl.clientHeight*.3){commit();return}
+    if(r<.8||r>1.8||Math.abs(tx)>svgEl.clientWidth*2.5||Math.abs(ty)>svgEl.clientHeight*2.5){commit();return}
     if(!svgEl.style.transform)baseCTM=ctm0.call(svgEl);svgEl.style.willChange="transform";svgEl.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${r})`}
   zoom.interpolate((a,b)=>linNext?d3.interpolate(a,b):d3.interpolateZoom(a,b));svg.call(zoom).on("dblclick.zoom",null);touchAct();
   /* pincement de départ (à l'échelle 1, d3 laisse passer les gestes pour que la page défile) */
@@ -579,7 +583,7 @@ function makeMap(host,o){
    .on("pointermove",e=>{if(e.pointerType==="touch")return;const r=host.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+tip.offsetWidth>r.width-8)x-=tip.offsetWidth+28;if(y+tip.offsetHeight>r.height-8)y-=tip.offsetHeight+28;tip.style.left=x+"px";tip.style.top=y+"px"})
    .on("pointerleave",()=>{hov.attr("d",null);tip.style.opacity=0})
    .on("click",(e,f)=>o.onClick&&o.onClick(f.code));
-  const go=(t,lin)=>{linNext=glide=!!lin;svg.transition().duration(lin?480:750).ease(d3.easeCubicInOut).call(zoom.transform,t)};
+  const go=(t,lin)=>{linNext=!!lin;svg.transition().duration(lin?480:750).ease(d3.easeCubicInOut).call(zoom.transform,t)};
   host.querySelector(".zbtns").addEventListener("click",e=>{const z=e.target.closest("button")?.dataset.z;if(z==="in")svg.transition().duration(300).call(zoom.scaleBy,1.6);if(z==="out")svg.transition().duration(300).call(zoom.scaleBy,1/1.6);if(z==="reset")api.reset()});
   let painter=null,classes={},sel=null;
   const api={
@@ -614,7 +618,7 @@ function renderPeek(){const d=BY[EX.sel],el=$("#exPeek");
    :`<span class="hint">${TOUCH?"Touchez":"Cliquez sur"} un département, ou parcourez-les dans l'ordre.</span>${arr(1)}`;
   el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>step(+b.dataset.step));}
 const EX={sel:null,color:"region",reg:"",q:"",order:"num",open:new Set()};let exMap=null;
-$("#exRegion").insertAdjacentHTML("beforeend",REGS.map(r=>`<option value="${r}">${esc(R[r].n)}</option>`).join(""));
+["#exRegion","#lsRegion"].forEach(s=>$(s).insertAdjacentHTML("beforeend",REGS.map(r=>`<option value="${r}">${esc(R[r].n)}</option>`).join("")));
 function legend(){$("#exLegend").innerHTML=EX.color==="region"
   ?REGS.filter(r=>!R[r].drom).map(r=>`<span><i style="background:${R[r].c}"></i>${esc(R[r].n)}</span>`).join("")+`<span><i style="background:#f6c07a"></i>Outre-mer (5 DROM)</span>`
   :Object.keys(SL).map(s=>`<span><i style="background:${SC[s]}"></i>${SL[s]}</span>`).join("")}
@@ -652,21 +656,32 @@ function step(n){const v=stepList();if(!v.length)return;let i=v.findIndex(d=>d.c
 /* ordinateur : cliquer un département dans la liste le montre sur la carte voisine.
    mobile : la liste est sur sa propre page, toucher un département déplie sa fiche sur place */
 $("#exList").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;const c=r.dataset.c;if(!NARROW.matches)return select(c,{zoom:true});
-  const was=r.getAttribute("aria-expanded")==="true";$("#exList .rdet")?.remove();document.querySelectorAll('#exList .row[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false"));select(c);if(was)return;
-  const d=BY[c];r.setAttribute("aria-expanded","true");r.insertAdjacentHTML("afterend",`<div class="rdet"><div class="rdm"><i class="sw" style="background:${R[d.r].c}"></i>${esc(R[d.r].n)}</div>${r.querySelector("em")?"":`<p><b>Astuce :</b> ${esc(d.t)}</p>`}</div>`)});
+  if(lsOpen===c)return closeLS();select(c);openLS(c,r)});
+let lsOpen=null;
+function openLS(c,r){const d=BY[c],el=$("#lsheet");
+  el.innerHTML=`<div class="lsh"><div class="pn" style="background:${R[d.r].c}">${esc(d.c)}</div><div class="pt"><b>${esc(d.n)}</b><small>${esc(d.p)} · ${esc(R[d.r].n)}</small></div><button class="lsx" aria-label="Fermer">×</button></div><p class="ptip"><b>Astuce :</b> ${esc(d.t)}</p>`;
+  el.hidden=false;lsOpen=c;$("#v-liste").classList.add("lsopen");document.documentElement.style.setProperty("--lsh",el.offsetHeight+16+"px");el.querySelector(".lsx").onclick=closeLS;
+  const rb=r.getBoundingClientRect(),top=el.getBoundingClientRect().top;if(rb.bottom>top-8)window.scrollBy({top:rb.bottom-top+16,behavior:"smooth"})}
+function closeLS(){lsOpen=null;$("#lsheet").hidden=true;$("#v-liste").classList.remove("lsopen")}
+{const n=$("#gameNav");new ResizeObserver(()=>document.documentElement.style.setProperty("--navh",n.offsetHeight+"px")).observe(n)}
 $("#goList").onclick=()=>{location.hash="liste"};
 /* la liste vit dans la colonne de droite sur ordinateur, sur sa propre page sur mobile */
 function placeList(){const lc=$(".listcard"),side=$("#v-explorer .side"),wrap=$(".lwrap");if(NARROW.matches){if(lc.parentElement!==wrap)wrap.appendChild(lc)}else{if(lc.parentElement!==side)side.appendChild(lc);if(location.hash==="#liste")showTab("explorer")}}
 NARROW.addEventListener("change",placeList);placeList();
 $("#backMap").onclick=()=>{showTab("explorer");window.scrollTo({top:0})};
 $("#exList").addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();step(e.key==="ArrowDown"?1:-1);$(`#exList .row[data-c="${EX.sel}"]`)?.focus()}});
+/* flèches du clavier sur la page Apprendre, où que soit le curseur : ↓ → suivant, ↑ ← précédent (pas pendant une saisie) */
+document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||$("#v-explorer").hidden)return;const n={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!n)return;const t=e.target;if(t.closest&&t.closest("input,select,textarea,[contenteditable],#exList"))return;e.preventDefault();step(n)});
 $("#exSearch").addEventListener("input",e=>{EX.q=e.target.value;renderList();listTop()});
 document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>setOrder(b.dataset.order));
 $("#exList").addEventListener("click",e=>{const sm=e.target.closest("summary");if(!sm)return;const dt=sm.parentElement,r=dt.dataset.r;setTimeout(()=>{if(dt.open){EX.open.add(r);if(exMap&&!EX.reg)exMap.zoomTo(D.filter(d=>d.r===r).map(d=>d.c),6)}else EX.open.delete(r)},0)});
 document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{EX.color=b.dataset.color;document.querySelectorAll("[data-color]").forEach(x=>x.setAttribute("aria-pressed",x===b));paintEx()});
 $("#exLabels").onchange=e=>exMap&&exMap.labels(e.target.checked);
-$("#exRegion").onchange=e=>{EX.reg=e.target.value;paintEx();renderList();if(!exMap)return;if(EX.reg)exMap.zoomTo(D.filter(d=>d.r===EX.reg).map(d=>d.c),6);else exMap.reset()};
-$("#exReset").onclick=()=>{EX.reg="";$("#exRegion").value="";paintEx();renderList();exMap&&exMap.reset()};
+/* une seule région choisie, partagée par la carte et la page liste */
+function setReg(v){EX.reg=v;$("#exRegion").value=v;$("#lsRegion").value=v;closeLS();paintEx();renderList();if(!exMap)return;if(EX.reg)exMap.zoomTo(D.filter(d=>d.r===EX.reg).map(d=>d.c),6);else exMap.reset()}
+$("#exRegion").onchange=e=>setReg(e.target.value);/* la liste raccourcit (ex. Corse : 2 départements) : on remonte en haut de la page, sinon Safari peut rester sur du vide */
+$("#lsRegion").onchange=e=>{setReg(e.target.value);requestAnimationFrame(()=>window.scrollTo({top:0}))};
+$("#exReset").onclick=()=>{EX.reg="";$("#exRegion").value="";$("#lsRegion").value="";paintEx();renderList();exMap&&exMap.reset()};
 
 /* ---------- Quiz ---------- */
 const MODES={map:{n:"Trouver sur la carte",d:"Un nom, un numéro ou une préfecture s'affiche : cliquez le bon département.",i:'<rect x="4" y="6" width="36" height="32" rx="8" fill="#e6edff"/><path d="M14 13l7 2 6-2 5 6-2 5 2 5-6 4-7-1-5-4 1-6-3-4z" fill="#1f4fd1"/><circle cx="24" cy="22" r="3.5" fill="#10b981"/>'},
