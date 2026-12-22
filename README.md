@@ -2,7 +2,7 @@
 
 # Cocorico
 
-La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vraie carte. Premier menu : **les départements**. À venir : fromages et plats régionaux.
+La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vraie carte. Premier menu : **les départements**. À venir : fromages, vins, vaches et plats régionaux.
 
 Application web pour apprendre les 101 départements français : leurs numéros, leurs préfectures et les 18 régions.
 
@@ -31,6 +31,7 @@ Facultatif : tant que `SB` est vide en haut de `classement.js`, le site marche s
 2. Mettre l'URL du projet et la clé **publique** (publishable / anon) dans `SB`. Jamais la clé secret / service_role.
 3. Authentication → URL Configuration : ajouter l'adresse du site (et les adresses de test) aux Redirect URLs.
 4. Authentication → Providers : activer Email et Google. Le bouton Google n'apparaît que s'il est activé.
+5. Coller `supabase/comptes-inactifs.sql` dans le SQL Editor → Run : les comptes sans activité depuis deux ans sont supprimés chaque nuit, comme l'annonce `confidentialite.html`.
 
 Les points sont calculés par la base (100 par bonne réponse + 0 à 50 de rapidité). Parties classées : 20 questions, toute la France, type Mixte, QCM pour les fiches.
 

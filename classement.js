@@ -129,7 +129,7 @@ const openAcc=()=>show(!sess?"login":pseudo?"account":"pseudo");
 /* ---------- Classement sur l'accueil ---------- */
 const B={per:"day",n:0,open:false,rows:[]},seg=(k,o,l)=>`<div class="seg" role="group" aria-label="${l}">${Object.entries(o).map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${B[k]===v}">${t}</button>`).join("")}</div>`;
 $(".topin").insertAdjacentHTML("beforeend",`<button class="btn" id="accBtn"></button>`);$("#accBtn").onclick=openAcc;
-$("#v-accueil").insertAdjacentHTML("afterbegin",`<div class="card board"><div class="bopts"><h2>Classement</h2>${seg("per",PER,"Période")}</div><div id="bList" aria-live="polite"></div><p class="bfoot" id="bFoot"></p></div>`);
+$("#v-accueil .htop").insertAdjacentHTML("beforeend",`<div class="card board"><div class="bopts"><h2>Classement</h2>${seg("per",PER,"Période")}</div><div id="bList" aria-live="polite"></div><p class="bfoot" id="bFoot"></p></div>`);
 $(".board").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.acc)return openAcc();if(b.id==="bMore"){B.open=!B.open;drawBoard();return $("#bMore")?.focus()}if(b.dataset.per)setPer(b.dataset.per)});
 function setPer(p){B.per=p;document.querySelectorAll(".board [data-per]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.per===p));loadBoard()}
 function paint(){window.dispatchEvent(new Event("cocorico-compte"));$("#accBtn").innerHTML=pseudo?face(pseudo,avatar)+esc(pseudo):sess?"Choisir un pseudo":"Se connecter";
