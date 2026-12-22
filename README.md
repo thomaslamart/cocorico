@@ -7,8 +7,8 @@ La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vr
 Application web pour apprendre les 101 départements français : leurs numéros, leurs préfectures et les 18 régions.
 
 - **Explorer & Apprendre** : une carte interactive (D3.js) avec les vrais contours, la fiche de chaque département et une liste à trier par numéro ou par région.
-- **S'entraîner** : trois modes de quiz (trouver sur la carte, fiches en QCM ou en saisie, tri des régions), par région ou sur toute la France.
-- La progression est enregistrée dans le navigateur (localStorage).
+- **Jouer** : trois modes de quiz (trouver sur la carte, fiches en QCM ou en saisie, tri des régions), par région ou sur toute la France.
+- La progression est enregistrée dans le navigateur (localStorage), et dans le compte des joueurs connectés (fusionnée entre appareils).
 
 ## Hors ligne / webview
 Ce dossier fonctionne sans connexion. D3.js, topojson-client, les polices et les contours détaillés de la carte sont inclus (`vendor/`, et carte intégrée à `index.html`). Il suffit d'ouvrir `index.html`, y compris depuis les fichiers de l'app (`file://`).
@@ -23,6 +23,16 @@ Ouvrez `index.html` directement, ou passez par un petit serveur :
     python3 -m http.server 8000
 
 Ouvrez ensuite http://localhost:8000.
+
+## Comptes et classement (Supabase)
+Facultatif : tant que `SB` est vide en haut de `classement.js`, le site marche sans compte ni classement.
+
+1. Coller `supabase/schema.sql` dans Supabase → SQL Editor → Run.
+2. Mettre l'URL du projet et la clé **publique** (publishable / anon) dans `SB`. Jamais la clé secret / service_role.
+3. Authentication → URL Configuration : ajouter l'adresse du site (et les adresses de test) aux Redirect URLs.
+4. Authentication → Providers : activer Email et Google. Le bouton Google n'apparaît que s'il est activé.
+
+Les points sont calculés par la base (100 par bonne réponse + 0 à 50 de rapidité). Parties classées : 20 questions, toute la France, type Mixte, QCM pour les fiches.
 
 ## Publier avec GitHub Pages
 Dans le dépôt : Settings → Pages → Source « Deploy from a branch » → branche `main`, dossier `/ (root)`.
