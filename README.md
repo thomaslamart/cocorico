@@ -33,7 +33,7 @@ Facultatif : tant que `SB` est vide en haut de `classement.js`, le site marche s
 4. Authentication → Providers : activer Email et Google. Le bouton Google n'apparaît que s'il est activé.
 5. Coller `supabase/comptes-inactifs.sql` dans le SQL Editor → Run : les comptes sans activité depuis deux ans sont supprimés chaque nuit, comme l'annonce `confidentialite.html`.
 
-Les points sont calculés par la base (100 par bonne réponse + 0 à 50 de rapidité). Parties classées : 20 questions, toute la France, type Mixte, QCM pour les fiches.
+Les points sont calculés par la base : 100 par bonne réponse sur toute la France, 50 sur une région, plus jusqu'à la moitié en rapidité ; le tout divisé par deux si un seul type de question est choisi au lieu de « Mixte ». Par jour et par zone, seule la meilleure partie compte ; les zones et les jours s'additionnent.
 
 ## Publier avec GitHub Pages
 Dans le dépôt : Settings → Pages → Source « Deploy from a branch » → branche `main`, dossier `/ (root)`.

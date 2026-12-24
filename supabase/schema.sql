@@ -22,6 +22,10 @@ create table if not exists public.games (
   points int,
   ms int
 );
+-- zone jouée : 'ALL' (toute la France), le code d'une région, ou 'DROM' (outre-mer)
+alter table public.games add column if not exists zone text not null default 'ALL';
+-- vrai si les questions mélangent tous les types ; faux si un seul type a été choisi (points divisés par deux)
+alter table public.games add column if not exists mixte boolean not null default true;
 drop index if exists public.games_board;
 create index if not exists games_board on public.games (finished_at) where finished_at is not null;
 create index if not exists games_user on public.games (user_id);
@@ -105,76 +109,115 @@ begin
   return merged;
 end $$;
 
--- Début d'une partie classée : l'heure de départ est celle de la base.
-create or replace function public.start_game(p_mode text) returns uuid
+-- Départements d'une zone de jeu (null si la zone n'existe pas).
+create or replace function public.zone_codes(p_zone text) returns text[]
+language sql immutable set search_path = '' as $$
+  select case when p_zone = 'ALL' then array_agg(c) else array_agg(c) filter (where z.zone = p_zone) end
+  from (values
+    ('ARA', '01,03,07,15,26,38,42,43,63,69,73,74'), ('HDF', '02,59,60,62,80'), ('PAC', '04,05,06,13,83,84'),
+    ('GES', '08,10,51,52,54,55,57,67,68,88'), ('OCC', '09,11,12,30,31,32,34,46,48,65,66,81,82'),
+    ('NOR', '14,27,50,61,76'), ('NAQ', '16,17,19,23,24,33,40,47,64,79,86,87'), ('CVL', '18,28,36,37,41,45'),
+    ('COR', '2A,2B'), ('BFC', '21,25,39,58,70,71,89,90'), ('BRE', '22,29,35,56'), ('PDL', '44,49,53,72,85'),
+    ('IDF', '75,77,78,91,92,93,94,95'), ('DROM', '971,972,973,974,976')
+  ) as z(zone, codes), lateral unnest(string_to_array(z.codes, ',')) as c
+$$;
+
+-- Début d'une partie : l'heure de départ est celle de la base.
+drop function if exists public.start_game(text);
+drop function if exists public.start_game(text, text);
+create or replace function public.start_game(p_mode text, p_zone text default 'ALL', p_mixte boolean default true) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'non_connecte'; end if;
+  if public.zone_codes(p_zone) is null or (p_mode = 'sort' and p_zone <> 'ALL') then raise exception 'partie_invalide'; end if;
   delete from public.games g
     where g.user_id = auth.uid() and g.finished_at is null and g.started_at < now() - interval '1 hour';
-  insert into public.games (user_id, mode) values (auth.uid(), p_mode) returning id into v_id;
+  insert into public.games (user_id, mode, zone, mixte) values (auth.uid(), p_mode, p_zone, coalesce(p_mixte, false)) returning id into v_id;
   return v_id;
 end $$;
 
--- Fin d'une partie : p_answers = 20 réponses [{"c":"75","ok":true,"ms":2300}, …].
--- 100 points par bonne réponse, plus un bonus de rapidité de 50 à 0 sur 10 secondes (3000 au maximum).
-create or replace function public.submit_game(p_id uuid, p_answers jsonb) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare
-  g public.games;
-  elapsed numeric; n int; codes int; valid boolean; total numeric; v_ok int; v_points int; v_place bigint;
-begin
-  select * into g from public.games x
-    where x.id = p_id and x.user_id = auth.uid() and x.finished_at is null for update;
-  if not found then raise exception 'partie_inconnue'; end if;
-  if p_answers is null or jsonb_typeof(p_answers) <> 'array' or jsonb_array_length(p_answers) <> 20 then
-    raise exception 'partie_invalide';
-  end if;
-  elapsed := extract(epoch from (clock_timestamp() - g.started_at)) * 1000;
+-- Points retenus : pour chaque joueur, chaque jour (heure de Paris) et chaque zone, la meilleure partie.
+-- Le score d'une période est la somme de ces points. Utilisée seulement par les fonctions ci-dessous.
+create or replace function public.kept_games(p_period text)
+returns table (user_id uuid, zone text, points int, correct int, finished_at timestamptz)
+language sql stable set search_path = '' as $$
+  select distinct on (g.user_id, (g.finished_at at time zone 'Europe/Paris')::date, g.zone)
+    g.user_id, g.zone, g.points, g.correct, g.finished_at
+  from public.games g
+  where g.finished_at is not null
+    and g.finished_at >= case p_period
+      when 'day' then date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'
+      when 'week' then date_trunc('week', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'
+      else '-infinity'::timestamptz end
+  order by g.user_id, (g.finished_at at time zone 'Europe/Paris')::date, g.zone, g.points desc, g.finished_at
+$$;
 
-  select count(*), count(distinct r.c),
-         bool_and(coalesce(r.c ~ '^(0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|97[12346])$' and r.ok is not null and r.ms >= 200, false)),
-         sum(r.ms), count(*) filter (where r.ok),
-         coalesce(sum(100 + floor(greatest(0, 50 * (1 - r.ms / 10000)))) filter (where r.ok), 0)
-    into n, codes, valid, total, v_ok, v_points
-    from jsonb_to_recordset(p_answers) as r(c text, ok boolean, ms numeric);
-
-  -- temps impossibles : trop rapide pour un humain, ou plus long que la partie elle-même
-  if n <> 20 or codes <> 20 or not valid or total < 12000
-     or total > elapsed + 3000 or elapsed > 3600000 then
-    raise exception 'partie_invalide';
-  end if;
-
-  update public.games x set finished_at = now(), correct = v_ok, points = v_points, ms = total::int where x.id = g.id;
-  select l.place into v_place from public.leaderboard(null, 'day') l where l.me;
-  return jsonb_build_object('points', v_points, 'correct', v_ok, 'place', v_place);
-end $$;
-
--- Classement : meilleure partie de chaque joueur. Renvoie les 10 premiers et la ligne du joueur connecté.
--- p_mode : null = tous les modes confondus (ce que fait le site), ou 'map', 'cards', 'sort' pour un seul.
--- p_period : 'day' (depuis minuit, heure de Paris), 'week' (depuis lundi) ou 'all'.
+-- Classement : somme des points retenus. Renvoie les 10 premiers et la ligne du joueur connecté.
+-- p_period : 'day' (depuis minuit, heure de Paris), 'week' (depuis lundi) ou 'all'. À égalité, le premier arrivé passe devant.
+-- p_mode n'est plus utilisé : gardé pour les pages ouvertes avant la mise à jour du site.
 drop function if exists public.leaderboard(text, text);
 create function public.leaderboard(p_mode text, p_period text)
-returns table (place bigint, pseudo text, avatar text, points int, correct int, me boolean)
+returns table (place bigint, pseudo text, avatar text, points bigint, correct bigint, me boolean)
 language sql stable security definer set search_path = '' as $$
-  with best as (
-    select distinct on (g.user_id) g.user_id, g.points, g.correct, g.ms, g.finished_at
-    from public.games g
-    where (p_mode is null or g.mode = p_mode) and g.finished_at is not null
-      and g.finished_at >= case p_period
-        when 'day' then date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'
-        when 'week' then date_trunc('week', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'
-        else '-infinity'::timestamptz end
-    order by g.user_id, g.points desc, g.ms, g.finished_at
+  with total as (
+    select k.user_id, sum(k.points) as points, sum(k.correct) as correct, max(k.finished_at) as fini
+    from public.kept_games(p_period) k group by k.user_id
   ), ranked as (
-    select b.*, row_number() over (order by b.points desc, b.ms, b.finished_at) as pos from best b
+    select t.*, row_number() over (order by t.points desc, t.fini) as pos from total t
   )
   select r.pos, p.pseudo, p.avatar, r.points, r.correct, coalesce(r.user_id = auth.uid(), false)
   from ranked r join public.profiles p on p.id = r.user_id
   where r.pos <= 10 or r.user_id = auth.uid()
   order by r.pos
 $$;
+
+-- Points du jour du joueur connecté, zone par zone : {"BRE": 280, "ARA": 750}.
+create or replace function public.my_day() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(k.zone, k.points), '{}'::jsonb)
+  from public.kept_games('day') k where k.user_id = auth.uid()
+$$;
+
+-- Fin d'une partie : p_answers = une réponse par question [{"c":"75","ok":true,"ms":2300}, …].
+-- Toute la France : 20 questions, 100 points par bonne réponse + 0 à 50 de rapidité (sur 10 secondes).
+-- Une région ou l'outre-mer : tous ses départements, 50 points par bonne réponse + 0 à 25 de rapidité.
+-- Un seul type de question au lieu de « Mixte » : tout est divisé par deux.
+create or replace function public.submit_game(p_id uuid, p_answers jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  g public.games; zone_c text[]; attendu int; base int;
+  elapsed numeric; n int; codes int; valid boolean; total numeric; v_ok int; v_points int; v_place bigint; v_day jsonb;
+begin
+  select * into g from public.games x
+    where x.id = p_id and x.user_id = auth.uid() and x.finished_at is null for update;
+  if not found then raise exception 'partie_inconnue'; end if;
+  zone_c := public.zone_codes(g.zone);
+  attendu := least(20, cardinality(zone_c));
+  base := case when g.zone = 'ALL' then 100 else 50 end / case when g.mixte then 1 else 2 end;
+  if p_answers is null or jsonb_typeof(p_answers) <> 'array' or jsonb_array_length(p_answers) <> attendu then
+    raise exception 'partie_invalide';
+  end if;
+  elapsed := extract(epoch from (clock_timestamp() - g.started_at)) * 1000;
+
+  select count(*), count(distinct r.c),
+         bool_and(coalesce(r.c = any(zone_c) and r.ok is not null and r.ms >= 200, false)),
+         sum(r.ms), count(*) filter (where r.ok),
+         coalesce(sum(base + floor(greatest(0, base / 2.0 * (1 - r.ms / 10000)))) filter (where r.ok), 0)
+    into n, codes, valid, total, v_ok, v_points
+    from jsonb_to_recordset(p_answers) as r(c text, ok boolean, ms numeric);
+
+  -- temps impossibles : trop rapide pour un humain, ou plus long que la partie elle-même
+  if n <> attendu or codes <> attendu or not valid or total < attendu * (case when g.zone = 'ALL' then 600 else 300 end)
+     or total > elapsed + 3000 or elapsed > 3600000 then
+    raise exception 'partie_invalide';
+  end if;
+
+  update public.games x set finished_at = now(), correct = v_ok, points = v_points, ms = total::int where x.id = g.id;
+  v_day := public.my_day();
+  select l.place into v_place from public.leaderboard(null, 'day') l where l.me;
+  return jsonb_build_object('points', v_points, 'correct', v_ok, 'place', v_place, 'zone', g.zone, 'day', v_day);
+end $$;
 
 -- Supprimer son compte, son pseudo, sa photo, ses scores et sa progression.
 create or replace function public.delete_me() returns void
@@ -183,8 +226,8 @@ language sql security definer set search_path = '' as $$
 $$;
 
 -- Qui peut appeler quoi : le classement est public, le reste demande d'être connecté.
-revoke execute on function public.sync_progress(jsonb), public.set_pseudo(text), public.set_avatar(text), public.start_game(text), public.submit_game(uuid, jsonb),
-  public.leaderboard(text, text), public.delete_me() from public, anon, authenticated;
+revoke execute on function public.sync_progress(jsonb), public.set_pseudo(text), public.set_avatar(text), public.start_game(text, text, boolean), public.my_day(), public.submit_game(uuid, jsonb),
+  public.leaderboard(text, text), public.zone_codes(text), public.kept_games(text), public.delete_me() from public, anon, authenticated;
 grant execute on function public.leaderboard(text, text) to anon, authenticated;
-grant execute on function public.sync_progress(jsonb), public.set_pseudo(text), public.set_avatar(text), public.start_game(text), public.submit_game(uuid, jsonb),
+grant execute on function public.sync_progress(jsonb), public.set_pseudo(text), public.set_avatar(text), public.start_game(text, text, boolean), public.my_day(), public.submit_game(uuid, jsonb),
   public.delete_me() to authenticated;

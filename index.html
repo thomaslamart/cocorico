@@ -166,6 +166,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padd
 .zone .sw{width:12px;height:12px;border-radius:4px;display:inline-block;margin-right:6px;vertical-align:-1px}
 .zone.all{background:linear-gradient(135deg,var(--blueS),var(--bg))}
 .badge{position:absolute;top:10px;right:10px;width:26px;height:26px}
+.zone .zpts{color:var(--blue);font-weight:700}
 .note{font-size:14px;color:var(--mute);margin-top:8px}
 .startbar{position:sticky;bottom:12px;display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 .startbar .btn{min-height:50px;padding:10px 26px;font-size:17px;box-shadow:0 6px 20px #1f4fd155}
@@ -313,11 +314,12 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
 #accBtn .av{display:inline-grid;width:24px;height:24px;font-size:11px;vertical-align:-7px;margin-right:8px}.aphoto{display:flex;align-items:center;gap:14px;margin-top:14px}.aphoto .av{width:72px;height:72px;font-size:28px}.aphoto div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}#acc .aphoto .btn{width:auto}#acc .aphoto input{display:none}.anote{font-size:13px}
 .alinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:12px}.alinks button,.alinks a,.alink{border:0;background:none;padding:6px 0;color:var(--blue);font-weight:700;text-decoration:underline;text-align:left}.alinks .danger{color:light-dark(#b3261e,#ff8a7a)}
 #acc .aerr{color:light-dark(#b3261e,#ff8a7a);font-weight:700;margin:10px 0 0}#acc .aerr:empty{display:none}
-.board{padding:16px}.bopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bopts h2{font-size:22px;margin-right:auto}#bList{min-height:60px}#bMore{margin:4px 10px 0}.blist{list-style:none;margin:14px 0 0;padding:0}.blist li{display:grid;grid-template-columns:30px 32px minmax(0,1fr) auto 60px;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;min-height:46px}
+.board{padding:16px}.bopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bopts h2{font-size:22px;margin-right:auto}#bList{min-height:60px}#bMore{margin:4px 10px 0}.blist{list-style:none;margin:14px 0 0;padding:0}.blist li{display:grid;grid-template-columns:30px 32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;min-height:46px}
 .blist li.me{background:var(--blueS)}.blist li.bgap{display:block;min-height:0;padding:0 20px;color:var(--mute)}.blist .bn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blist small{color:var(--mute);font-weight:400}.bs{text-align:right;font-family:Sora;font-variant-numeric:tabular-nums}
 .bp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px Sora;color:var(--mute)}.bp.p1{background:#e6b422;color:#151a24}.bp.p2{background:#c3cad4;color:#151a24}.bp.p3{background:#d79a66;color:#151a24}
 .bempty{color:var(--mute);text-align:center;padding:26px 10px;margin:0}.bfoot{color:var(--mute);font-size:14px;margin:12px 0 0}
-#qRank{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--bg);border-radius:14px;padding:12px;margin:14px 0}#qRank:empty{display:none}#qRank a{color:var(--blue);font-weight:700}.qpts{font:700 22px Sora;color:var(--blue)}
+#qRank{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--bg);border-radius:14px;padding:12px;margin:14px 0}#qRank:empty{display:none}#qRank a{color:var(--blue);font-weight:700}.qpts{font:700 22px Sora;color:var(--blue)}#qRank p{width:100%;margin:0;text-align:center}#qRank small{color:var(--mute);font-size:14px}
+#acc .regles{padding-left:20px;margin:0 0 14px;display:grid;gap:10px}#acc table{width:100%;border-collapse:collapse;margin:0 0 14px}#acc td,#acc th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}#acc th:not(:first-child),#acc td:not(:first-child){text-align:right}#acc thead th{font-size:13px;color:var(--mute)}#acc .exemple{background:var(--blueS);color:var(--ink);border-radius:12px;padding:12px}
 @media(max-width:600px){.bopts .seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.bopts .seg button{padding:6px 4px;min-height:42px}.board{padding:12px}.bopts h2{font-size:20px;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -763,9 +765,9 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 const WT={none:3,ko:5,lrn:2,ok:1};
 function buildDeck(codes,len){const k=codes.map(c=>[c,Math.random()**(1/WT[status(c)])]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);return len?k.slice(0,Math.min(len,k.length)):k}
 const badge='<svg class="badge" viewBox="0 0 26 26" aria-label="Région maîtrisée à 100 %"><circle cx="13" cy="13" r="12" fill="#d9a400"/><path d="M13 5.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff6cf"/></svg>';
-function zoneCard(z){const cs=zoneCodes(z),m=mastered(cs),pct=Math.round(m/cs.length*100),dis=Q.s.mode==="sort"&&z!=="ALL";
+function zoneCard(z){const cs=zoneCodes(z),m=mastered(cs),pct=Math.round(m/cs.length*100),dis=Q.s.mode==="sort"&&z!=="ALL",pts=window.Classement?.day(z);
   const sw=z==="ALL"?"":z==="DROM"?`<i class="sw" style="background:#f6c07a"></i>`:`<i class="sw" style="background:${R[z].c}"></i>`;
-  return `<button class="zone${z==="ALL"?" all":""}" data-zone="${z}" aria-pressed="${Q.s.zone===z}" ${dis?"disabled":""}>${pct===100?badge:""}<b>${sw}${esc(zoneName(z))}</b><small>${cs.length} département${cs.length>1?"s":""} · ${m}/${cs.length} maîtrisés</small><div class="bar"><i style="width:${pct}%;${pct===100?"background:var(--gold)":""}"></i></div></button>`}
+  return `<button class="zone${z==="ALL"?" all":""}" data-zone="${z}" aria-pressed="${Q.s.zone===z}" ${dis?"disabled":""}>${pct===100?badge:""}<b>${sw}${esc(zoneName(z))}</b><small>${cs.length} département${cs.length>1?"s":""} · ${m}/${cs.length} maîtrisés</small><div class="bar"><i style="width:${pct}%;${pct===100?"background:var(--gold)":""}"></i></div>${pts?`<small class="zpts">${pts.toLocaleString("fr-FR")} pts aujourd'hui</small>`:""}</button>`}
 function renderSetup(){const s=Q.s;if(s.mode==="sort")s.zone="ALL";
   $("#quiz").innerHTML=`<div class="qhead"><div><h1>Jouer</h1><p>Réglez votre session, puis lancez-vous. Les départements les moins maîtrisés reviennent plus souvent.</p></div></div>
   <div class="card step"><h3>Mode de jeu</h3><div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode" data-mode="${k}" aria-pressed="${s.mode===k}"><svg viewBox="0 0 44 44" aria-hidden="true">${m.i}</svg><b>${m.n}</b><small>${m.d}</small></button>`).join("")}</div></div>
@@ -775,15 +777,14 @@ function renderSetup(){const s=Q.s;if(s.mode==="sort")s.zone="ALL";
     ${s.mode==="cards"?`<span><label class="t">Format</label><span class="seg" role="group" aria-label="Format">${[["qcm","QCM 4 choix"],["type","Saisie libre"]].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${s.fmt===k}">${l}</button>`).join("")}</span></span>`:""}
   </div><p class="note">${s.mode==="map"?"Sur la carte, on vous montre l'élément de gauche du type choisi (ex. « Préfecture → Département » affiche une préfecture).":s.mode==="sort"?"On affiche l'élément de gauche du type choisi ; vous répondez par la région.":"La saisie libre tolère accents, tirets, majuscules, « St » pour « Saint » et une petite faute de frappe."}</p></div>
   <div class="reset"><span>Votre progression est enregistrée dans ${window.Classement?.synced()?"votre compte : vous la retrouvez sur tous vos appareils":"ce navigateur"}.</span><button class="btn${armed?" pri":""}" id="resetBtn">${armed?"Confirmer : tout effacer ?":"Remettre la progression à zéro"}</button></div>
-  ${window.Classement?`<p class="note">${Classement.note(isRanked())}</p>`:""}
+  ${window.Classement?`<p class="note">${Classement.note(s.zone,Math.min(20,zoneCodes(s.zone).length),s.type==="mix")}</p>`:""}
   <div class="startbar"><button class="btn pri" id="qStart">Commencer · ${esc(zoneName(s.zone))}</button></div>`;
 }
 $("#quiz").addEventListener("click",e=>{const t=e.target.closest("button");if(!t||Q.phase!=="setup")return;const s=Q.s,ds=t.dataset;
   if(ds.mode)s.mode=ds.mode;else if(ds.type)s.type=ds.type;else if(ds.fmt)s.fmt=ds.fmt;else if(ds.zone)s.zone=ds.zone;else if(t.id==="qStart")return start();else return;
   S.quiz=s;save();renderSetup()});
-/* partie classée : mêmes conditions pour tous (toute la France, questions mixtes, QCM pour les fiches) */
-const isRanked=()=>Q.s.zone==="ALL"&&Q.s.type==="mix"&&(Q.s.mode!=="cards"||Q.s.fmt==="qcm");
-function start(cs){const s=Q.s;Q.ranked=!cs&&isRanked();Q.ans=[];Q.game=Q.ranked&&window.Classement?Classement.start(s.mode):null;Q.deck=cs||buildDeck(zoneCodes(s.zone),20);Q.i=0;Q.ok=0;Q.errs=[];Q.phase="play";renderPlay();next()}
+/* toutes les parties complètes comptent au classement, sauf « Revoir mes erreurs » */
+function start(cs){const s=Q.s;Q.ranked=!cs;Q.ans=[];Q.game=Q.ranked&&window.Classement?Classement.start(s.mode,s.zone,s.type==="mix"):null;Q.deck=cs||buildDeck(zoneCodes(s.zone),20);Q.i=0;Q.ok=0;Q.errs=[];Q.phase="play";renderPlay();next()}
 function renderPlay(){const s=Q.s;
   $("#quiz").innerHTML=`<div class="play${s.mode==="map"?" mapmode":""}"><div class="pbar"><button class="btn ghost" id="qQuit">← Réglages</button><b id="qPos"></b><div class="bar"><i id="qBar"></i></div><span id="qScore"></span></div>
   <div class="card prompt" id="qPrompt"><div class="lab" id="qLab"></div><div class="val" id="qVal"></div><div class="ask" id="qAsk"></div></div>
