@@ -2,7 +2,7 @@
 
 # Cocorico
 
-La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vraie carte. Menus : **les vins**, **les départements**, **les vaches** et **les fromages**. À venir : plats régionaux.
+La France, ses départements et ses terroirs, à apprendre sur une vraie carte. Menus : **les vins**, **les départements**, **les vaches**, **les fromages** et **les plats régionaux**.
 
 Application web pour apprendre les 101 départements français : leurs numéros, leurs préfectures et les 18 régions.
 
@@ -11,9 +11,9 @@ Application web pour apprendre les 101 départements français : leurs numéros,
 - La progression est enregistrée dans le navigateur (localStorage), et dans le compte des joueurs connectés (fusionnée entre appareils).
 
 ## Jeux thématiques
-`vins.html` utilise un moteur commun (`jeu.js`, `jeu.css`) et un fichier de données (`data/vins.js`), plus les contours (`data/vins-carte.js` : délimitation parcellaire des AOC de l'INAO du 30/11/2026, lissée ; Champagne et Cassis d'après OpenStreetMap, ODbL). Pour ajouter un jeu : copier ces deux fichiers (par exemple `plats.html`, `data/plats.js`) et changer le contenu. Les parties comptent au classement (`classement.js`), mais la progression (fiches maîtrisées) reste dans le navigateur. Ces pages chargent la carte avec `fetch` : elles ont besoin d'un serveur et ne marchent pas en `file://`.
+`vins.html` utilise un moteur commun (`jeu.js`, `jeu.css`) et un fichier de données (`data/vins.js`), plus les contours (`data/vins-carte.js` : délimitation parcellaire des AOC de l'INAO du 30/11/2026, lissée ; Champagne et Cassis d'après OpenStreetMap, ODbL). Pour ajouter un jeu : copier ces deux fichiers (par exemple `fromages.html`, `data/fromages.js`) et changer le contenu. Les parties comptent au classement (`classement.js`), mais la progression (fiches maîtrisées) reste dans le navigateur. Ces pages chargent la carte avec `fetch` : elles ont besoin d'un serveur et ne marchent pas en `file://`.
 
-`vaches.html` et `fromages.html` ajoutent deux options au moteur : `JEU.photos` (vignettes, fiches avec photo et quiz « Qui est cette vache ? », crédits dans `data/vaches-photos.js` et `data/fromages-photos.js`) et des zones dessinées en réunissant des départements (`deps`). `JEU.parRegion` (vins) permet de jouer sur une seule région. Après un changement de `jeu.js`, `jeu.css` ou d'un fichier `data/<jeu>.js`, augmenter le `?v=` dans les pages.
+`vaches.html`, `fromages.html` et `plats.html` ajoutent deux options au moteur : `JEU.photos` (vignettes, fiches avec photo et quiz « Qui est cette vache ? », crédits dans `data/<jeu>-photos.js`) et des zones dessinées en réunissant des départements (`deps`). `JEU.parRegion` (vins) permet de jouer sur une seule région. Après un changement de `jeu.js`, `jeu.css` ou d'un fichier `data/<jeu>.js`, augmenter le `?v=` dans les pages.
 
 ## Hors ligne / webview
 Ce dossier fonctionne sans connexion. D3.js, topojson-client, les polices et les contours détaillés de la carte sont inclus (`vendor/`, et carte intégrée à `index.html`). Il suffit d'ouvrir `index.html`, y compris depuis les fichiers de l'app (`file://`).
@@ -38,7 +38,7 @@ Facultatif : tant que `SB` est vide en haut de `classement.js`, le site marche s
 4. Authentication → Providers : activer Email et Google. Le bouton Google n'apparaît que s'il est activé.
 5. Coller `supabase/comptes-inactifs.sql` dans le SQL Editor → Run : les comptes sans activité depuis deux ans sont supprimés chaque nuit, comme l'annonce `confidentialite.html`.
 
-Les points sont calculés par la base : 100 par bonne réponse sur toute la France, 50 sur une région, plus jusqu'à la moitié en rapidité ; le tout divisé par deux si un seul type de question est choisi au lieu de « Mixte ». Les vins, les vaches et les fromages rapportent autant que toute la France (10 ou 20 questions). Par jour, seule la meilleure partie compte pour chaque zone et chaque jeu ; le tout s'additionne. Le classement affiche aussi le meilleur jeu de chacun : celui où son taux de bonnes réponses est le plus haut, dès 10 questions.
+Les points sont calculés par la base : 100 par bonne réponse sur toute la France, 50 sur une région, plus jusqu'à la moitié en rapidité ; le tout divisé par deux si un seul type de question est choisi au lieu de « Mixte ». Les vins, les vaches, les fromages et les plats rapportent autant que toute la France (10 ou 20 questions). Par jour, seule la meilleure partie compte pour chaque zone et chaque jeu ; le tout s'additionne. Le classement affiche aussi le meilleur jeu de chacun : celui où son taux de bonnes réponses est le plus haut, dès 10 questions.
 
 Après un changement de `supabase/schema.sql`, le relancer dans Supabase **avant** de publier le site. Après un changement de `classement.js` ou `classement.css`, augmenter leur `?v=` dans les quatre pages.
 
