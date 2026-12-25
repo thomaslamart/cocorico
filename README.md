@@ -2,13 +2,16 @@
 
 # Cocorico
 
-La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vraie carte. Premier menu : **les départements**. À venir : fromages, vins, vaches et plats régionaux.
+La France, ses départements et (bientôt) ses terroirs, à apprendre sur une vraie carte. Menus : **les départements** et **les vins**. À venir : fromages, vaches et plats régionaux.
 
 Application web pour apprendre les 101 départements français : leurs numéros, leurs préfectures et les 18 régions.
 
 - **Explorer & Apprendre** : une carte interactive (D3.js) avec les vrais contours, la fiche de chaque département et une liste à trier par numéro ou par région.
 - **Jouer** : trois modes de quiz (trouver sur la carte, fiches en QCM ou en saisie, tri des régions), par région ou sur toute la France.
 - La progression est enregistrée dans le navigateur (localStorage), et dans le compte des joueurs connectés (fusionnée entre appareils).
+
+## Jeux thématiques
+`vins.html` utilise un moteur commun (`jeu.js`, `jeu.css`) et un fichier de données (`data/vins.js`), plus les contours (`data/vins-carte.js` : délimitation parcellaire des AOC de l'INAO du 30/11/2026, lissée ; Champagne et Cassis d'après OpenStreetMap, ODbL). Pour ajouter un jeu : copier ces deux fichiers (`fromages.html`, `data/fromages.js`) et changer le contenu. Pas encore de points ni de synchronisation avec le compte : la progression reste dans le navigateur. Ces pages chargent la carte avec `fetch` : elles ont besoin d'un serveur et ne marchent pas en `file://`.
 
 ## Hors ligne / webview
 Ce dossier fonctionne sans connexion. D3.js, topojson-client, les polices et les contours détaillés de la carte sont inclus (`vendor/`, et carte intégrée à `index.html`). Il suffit d'ouvrir `index.html`, y compris depuis les fichiers de l'app (`file://`).

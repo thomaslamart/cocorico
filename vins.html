@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol==="http:"&&location.hostname==="cocorico.thomaslamart.fr")location.replace("https:"+location.href.slice(5))</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nos vins | Cocorico</title>
+<meta name="description" content="Apprenez les vins français sur une vraie carte : 13 vignobles, 159 vins et leurs cépages. Gratuit et sans compte.">
+<link rel="canonical" href="https://cocorico.thomaslamart.fr/vins.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cocorico">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://cocorico.thomaslamart.fr/vins.html">
+<meta property="og:title" content="Nos vins : les vignobles et les cépages en jouant">
+<meta property="og:description" content="13 vignobles, 159 vins et leurs cépages, sur une vraie carte de France.">
+<meta property="og:image" content="https://cocorico.thomaslamart.fr/partage.jpg">
+<link rel="icon" type="image/png" href="logo-petit.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+<header class="top"><div class="topin">
+  <a class="brand" href="./#accueil" aria-label="Cocorico, retour à l'accueil"><img src="logo-petit.png" alt="" width="40" height="40"><span>Cocorico<small>Nos vins</small></span></a>
+  <nav class="tabs" aria-label="Sections"><button data-view="apprendre" aria-pressed="true">Apprendre</button><button data-view="jouer" aria-pressed="false">Jouer</button></nav>
+  <div class="gprog"><span><b id="gN">0</b> / <span id="gT">50</span><span class="gpl"> maîtrisés</span></span><div class="bar"><i id="gB" style="transform:scaleX(0)"></i></div></div>
+</div></header>
+<main>
+<section id="v-apprendre"><div class="ex">
+  <div class="map" id="exMap"></div>
+  <div class="card side"><div class="sidetop"><div class="seg" role="group" aria-label="Classer par"><button data-tab="lieu" aria-pressed="true">Vignobles</button><button data-tab="trait" aria-pressed="false">Cépages</button></div></div><div class="fiche" id="fiche"></div></div>
+</div></section>
+<section id="v-jouer" hidden><div class="qwrap" id="quiz"></div></section>
+<footer class="foot">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.<br>Zones simplifiées. Sources : INAO ; Champagne et Cassis, © les contributeurs d'<a class="in" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br><a href="confidentialite.html">Confidentialité et mentions légales</a></footer>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="data/vins.js"></script>
+<script src="data/vins-carte.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

@@ -352,6 +352,11 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
   </div>
   <h2 class="gt">Choisissez un jeu</h2>
   <div class="games">
+    <a class="game" href="vins.html">
+      <div class="gpic"><img src="photos/vins.jpg" alt="" width="800" height="533" loading="lazy"></div>
+      <div class="gbody"><h3>Nos vins</h3><p>Bordeaux, bourgogne, champagne… Reliez chaque vin à son vignoble et à son cépage.</p>
+      <div class="gplay"><span class="btn pri">Jouer</span><div class="hp"><span id="hvN">0 / 159 maîtrisés</span><div class="bar"><i id="hvB" style="width:0"></i></div></div></div></div>
+    </a>
     <a class="game" href="#explorer">
       <div class="gpic" id="homeMap"></div>
       <div class="gbody"><h3>Nos départements</h3><p>Numéros, préfectures, régions… Apprenez-les sur la carte, puis jouez.</p>
@@ -360,10 +365,6 @@ button,.btn,.choice,.zone,.mode,.row,summary,select{touch-action:manipulation}
     <div class="game soon" aria-disabled="true">
       <div class="gpic"><img src="photos/fromages.jpg" alt="" width="800" height="533" loading="lazy"></div>
       <div class="gbody"><h3>Nos fromages</h3><p>Camembert, comté, roquefort… Retrouvez d'où vient chaque fromage.</p><span class="tag">Bientôt</span></div>
-    </div>
-    <div class="game soon" aria-disabled="true">
-      <div class="gpic"><img src="photos/vins.jpg" alt="" width="800" height="533" loading="lazy"></div>
-      <div class="gbody"><h3>Nos vins</h3><p>Bordeaux, bourgogne, champagne… Situez chaque vin dans son vignoble.</p><span class="tag">Bientôt</span></div>
     </div>
     <div class="game soon" aria-disabled="true">
       <div class="gpic"><img src="photos/vaches.jpg" alt="" width="800" height="533" loading="lazy"></div>
@@ -876,6 +877,9 @@ async function boot(){
   if(src==="secours"&&$("#fallback-topo").dataset.full!=="1")$("#exLegend").insertAdjacentHTML("afterbegin",`<span style="color:var(--koT);font-weight:700">Contours de secours (simplifiés) chargés.</span>`);
   if(Q.phase==="play"&&Q.s.mode==="map")renderPlay();
 }
+/* progression du jeu des vins, tenue par jeu.js */
+function homeVins(){let n=0;try{n=Object.values(JSON.parse(localStorage.getItem("cocorico-vins-v1"))?.st||{}).filter(s=>s.s>=2).length}catch(e){}$("#hvN").textContent=n+" / 159 maîtrisés";$("#hvB").style.width=n/159*100+"%"}
+homeVins();window.addEventListener("pageshow",homeVins);
 boot();
 }
 </script>
