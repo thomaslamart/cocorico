@@ -7,7 +7,10 @@ if(!SB.url||!SB.key)return;
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const nf=n=>Number(n).toLocaleString("fr-FR"),ord=n=>n===1?"1er":n+"e";
-const AK="cocorico-auth",VK="cocorico-pkce",HERE=location.origin+location.pathname;
+const AK="cocorico-auth",VK="cocorico-pkce",ACC=!!$("#v-accueil"), /* page d'accueil : seule à montrer le classement et le bouton de compte */
+  HERE=location.origin+(ACC?location.pathname:location.pathname.replace(/[^/]*$/,"")),RK="cocorico-retour"; /* les autres jeux passent par l'accueil pour se connecter, puis on y revient */
+/* noms des jeux renvoyés par la base (voir est_un_jeu dans supabase/schema.sql) */
+const JEUX={DEPARTEMENTS:"les départements",VINS:"les vins",VACHES:"les vaches",FROMAGES:"les fromages",PLATS:"les plats"};
 const PER={day:"Aujourd'hui",week:"Semaine",all:"Toujours"};
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let sess=ls.get(AK),pseudo=sess?.pseudo||null,avatar=sess?.avatar||null;
@@ -35,7 +38,9 @@ async function token(){
   return refreshing}
 const rpc=async(fn,body={},anon)=>{let t=null;try{t=await token()}catch(e){if(!anon)throw e}if(!t&&!anon)throw {code:"non_connecte"};return req("/rest/v1/rpc/"+fn,{body,token:t})};
 async function loadPseudo(){const t=await token();if(!t)return;const r=await req("/rest/v1/profiles?select=*",{method:"GET",token:t});pseudo=r?.[0]?.pseudo||null;avatar=r?.[0]?.avatar||null;sess.pseudo=pseudo;sess.avatar=avatar;ls.set(AK,sess)}
-async function signedIn(j){keep(j);await loadPseudo();paint();loadBoard();loadDay();sync();if(pseudo)dlg.close();else show("pseudo")}
+async function signedIn(j){keep(j);await loadPseudo();paint();loadBoard();loadDay();sync();if(pseudo){dlg.close();retour()}else show("pseudo")}
+/* connexion lancée depuis un autre jeu : on y retourne */
+function retour(){const p=ls.get(RK);ls.set(RK,null);if(ACC&&/^[a-z]+\.html$/.test(p||""))location.replace(p+"#jouer")}
 
 /* ---------- Progression du compte ---------- */
 /* La base fusionne les appareils (voir sync_progress). Ici : envoi peu après chaque réponse, au départ et au retour sur la page. */
@@ -57,7 +62,7 @@ window.addEventListener("online",()=>{if(sess)sync()});
 /* ---------- Connexion Google (PKCE) ---------- */
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 async function google(){
-  const v=b64(crypto.getRandomValues(new Uint8Array(48)));ls.set(VK,v);
+  const v=b64(crypto.getRandomValues(new Uint8Array(48)));ls.set(VK,v);ls.set(RK,ACC?null:location.pathname.split("/").pop());
   /* crypto.subtle n'existe qu'en https ou localhost : en test sur le Wi-Fi local, on envoie le code tel quel */
   const [c,m]=crypto.subtle?[b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))),"s256"]:[v,"plain"];
   location.href=SB.url.replace(/\/$/,"")+"/auth/v1/authorize?"+new URLSearchParams({provider:"google",redirect_to:HERE,code_challenge:c,code_challenge_method:m})}
@@ -90,10 +95,11 @@ const VIEWS={
   newpass:()=>["Nouveau mot de passe","",`<form>${field("aPass","Mot de passe (8 caractères minimum)",PASS+' autocomplete="new-password"')}<button class="btn pri">Enregistrer</button></form>`],
   pseudo:()=>["Choisissez votre pseudo","C'est le seul nom affiché dans le classement.",`<form>${pseudoField("")}<button class="btn pri">Valider</button></form><div class="alinks"><button data-a="out">Se déconnecter</button></div>`],
   account:()=>["Mon compte","",`<div class="aphoto">${face(pseudo,avatar)}<div><button class="btn" data-a="photo">${avatar?"Changer la photo":"Ajouter une photo"}</button>${avatar?`<button class="alink" data-a="nophoto">Retirer</button>`:""}</div><input type="file" id="aFile" accept="image/*" aria-label="Photo de profil"></div><p class="anote">Facultative. Elle sera visible par tous dans le classement.</p><form>${pseudoField(pseudo)}<button class="btn pri">Changer de pseudo</button></form><div class="alinks"><button data-a="out">Se déconnecter</button><button class="danger" data-a="del">Supprimer mon compte</button></div>`],
-  points:()=>["Comment marquer des points ?","",`<table><thead><tr><th></th><th>Toute la France, en Mixte</th><th>Une région, en Mixte</th></tr></thead><tbody><tr><th>Bonne réponse</th><td>100 points</td><td>50 points</td></tr><tr><th>Bonus de rapidité</th><td>jusqu'à +50</td><td>jusqu'à +25</td></tr><tr><th>Questions</th><td>20</td><td>une par département</td></tr></tbody></table>
-    <p>Le bonus diminue avec le temps : après 10 secondes, il est nul. L'outre-mer compte comme une région.</p>
-    <ul class="regles"><li><b>Vos zones s'additionnent.</b> Chaque région jouée dans la journée ajoute ses points, et « Toute la France » aussi.</li><li><b>Rejouer une zone peut améliorer son score.</b> Chaque jour, seule votre meilleure partie par zone est gardée, quel que soit le mode de jeu.</li><li><b>« Mixte » rapporte le double.</b> Avec un seul type de question (Nom → Numéro, par exemple), les points et le bonus sont divisés par deux.</li><li><b>Tous les modes de jeu comptent.</b> Seules les parties arrêtées avant la fin et « Revoir mes erreurs » ne rapportent rien.</li></ul>
-    <p class="exemple"><b>Exemple.</b> Bretagne 240, puis Auvergne-Rhône-Alpes 700 : 940 points aujourd'hui. Vous refaites la Bretagne à 280 : 980 points.</p>
+  points:()=>["Comment marquer des points ?","",`<table><thead><tr><th></th><th>Un jeu entier</th><th>Une région des départements</th></tr></thead><tbody><tr><th>Bonne réponse</th><td>100 points</td><td>50 points</td></tr><tr><th>Bonus de rapidité</th><td>jusqu'à +50</td><td>jusqu'à +25</td></tr></tbody></table>
+    <p>Un jeu entier, c'est « Toute la France » pour les départements, ou une partie de vins, de vaches ou de fromages. Le bonus diminue avec le temps : après 10 secondes, il est nul.</p>
+    <ul class="regles"><li><b>Tous vos jeux s'additionnent.</b> Chaque jeu et chaque région joués dans la journée ajoutent leurs points.</li><li><b>Rejouer peut améliorer son score.</b> Chaque jour, seule votre meilleure partie est gardée, pour chaque jeu et chaque région.</li><li><b>Mélanger les questions rapporte le double.</b> Avec un seul type de question, les points et le bonus sont divisés par deux.</li><li><b>Une partie de 20 questions peut rapporter plus qu'une partie de 10.</b></li><li><b>Il faut finir la partie.</b> Rejouer ses erreurs ne rapporte rien.</li></ul>
+    <p class="exemple"><b>Exemple.</b> Vins 1 800, puis Bretagne 240 : 2 040 points aujourd'hui. Vous refaites la Bretagne à 280 : 2 080 points.</p>
+    <p><b>Le meilleur jeu</b> affiché sous un pseudo est celui où le joueur a le plus de bonnes réponses en pourcentage. Il faut au moins 10 questions.</p>
     <p>Chaque jour repart de zéro. « Semaine » additionne vos journées depuis lundi, « Toujours » les additionne toutes.</p><button class="btn pri" data-a="close">J'ai compris</button>`],
   msg:(t,p)=>[t,p,`<button class="btn pri" data-a="close">OK</button>`]};
 const googleBtn=()=>(ext?ext.google:!MAIL)&&location.protocol!=="file:"?`<button class="btn gbtn" data-a="google">${G} Continuer avec Google</button>${MAIL?`<div class="aor"><span>ou avec un e-mail</span></div>`:""}`:"";
@@ -108,7 +114,7 @@ const SUBMIT={
     if(j?.access_token)await signedIn(j);else show("msg","Vérifiez vos e-mails","Ouvrez le lien envoyé à "+mail+" pour activer votre compte. Si vous aviez déjà un compte, connectez-vous.")},
   forgot:async()=>{await req("/auth/v1/recover?redirect_to="+encodeURIComponent(HERE),{body:{email:mail}});show("msg","Vérifiez vos e-mails","Si un compte existe pour "+mail+", un lien vient d'être envoyé.")},
   newpass:async()=>{await req("/auth/v1/user",{method:"PUT",body:{password:$("#aPass").value},token:await token()});loadBoard();if(pseudo)show("msg","C'est fait","Votre mot de passe est changé et vous êtes connecté.");else show("pseudo")},
-  pseudo:async()=>{pseudo=await rpc("set_pseudo",{p_pseudo:$("#aPseudo").value});sess.pseudo=pseudo;ls.set(AK,sess);paint();loadBoard();dlg.close()}};
+  pseudo:async()=>{pseudo=await rpc("set_pseudo",{p_pseudo:$("#aPseudo").value});sess.pseudo=pseudo;ls.set(AK,sess);paint();loadBoard();dlg.close();retour()}};
 SUBMIT.account=SUBMIT.pseudo;
 dlg.addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector(".btn.pri"),er=dlg.querySelector(".aerr");if(b.disabled)return;
   if($("#aMail"))mail=$("#aMail").value.trim();b.disabled=true;er.textContent="";
@@ -130,18 +136,18 @@ async function setPhoto(file){const er=dlg.querySelector(".aerr"),bs=dlg.querySe
   catch(e){er.textContent=say(e);bs.forEach(b=>b.disabled=false)}}
 dlg.addEventListener("change",e=>{if(e.target.id==="aFile"&&e.target.files[0])setPhoto(e.target.files[0])});
 const HELP='<button class="alink" data-regles="1">Comment marquer des points ?</button>';
-document.addEventListener("click",e=>{if(e.target.closest("[data-regles]"))show("points")});
+document.addEventListener("click",e=>{if(e.target.closest("[data-regles]"))show("points");if(e.target.closest("[data-compte]"))openAcc()});
 const openAcc=()=>show(!sess?"login":pseudo?"account":"pseudo");
 
 /* ---------- Classement sur l'accueil ---------- */
 const B={per:"day",n:0,open:false,rows:[]},seg=(k,o,l)=>`<div class="seg" role="group" aria-label="${l}">${Object.entries(o).map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${B[k]===v}">${t}</button>`).join("")}</div>`;
-$(".topin").insertAdjacentHTML("beforeend",`<button class="btn" id="accBtn"></button>`);$("#accBtn").onclick=openAcc;
+if(ACC){$(".topin").insertAdjacentHTML("beforeend",`<button class="btn" id="accBtn"></button>`);$("#accBtn").onclick=openAcc;
 $("#v-accueil .htop").insertAdjacentHTML("beforeend",`<div class="card board"><div class="bopts"><h2>Classement</h2>${seg("per",PER,"Période")}</div><div id="bList" aria-live="polite"></div><p class="bfoot" id="bFoot"></p></div>`);
-$(".board").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.acc)return openAcc();if(b.dataset.regles)return;if(b.id==="bMore"){B.open=!B.open;drawBoard();return $("#bMore")?.focus()}if(b.dataset.per)setPer(b.dataset.per)});
+$(".board").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.acc)return openAcc();if(b.dataset.regles)return;if(b.id==="bMore"){B.open=!B.open;drawBoard();return $("#bMore")?.focus()}if(b.dataset.per)setPer(b.dataset.per)})}
 function setPer(p){B.per=p;document.querySelectorAll(".board [data-per]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.per===p));loadBoard()}
-function paint(){window.dispatchEvent(new Event("cocorico-compte"));$("#accBtn").innerHTML=pseudo?face(pseudo,avatar)+esc(pseudo):sess?"Choisir un pseudo":"Se connecter";
+function paint(){window.dispatchEvent(new Event("cocorico-compte"));if(!ACC)return;$("#accBtn").innerHTML=pseudo?face(pseudo,avatar)+esc(pseudo):sess?"Choisir un pseudo":"Se connecter";
   $("#bFoot").innerHTML=(pseudo?"":`Jouez sans compte, ou <button class="alink" data-acc="1">${sess?"choisissez un pseudo":"connectez-vous"}</button> pour entrer au classement.<br>`)+HELP}
-async function loadBoard(){const n=++B.n,l=$("#bList");
+async function loadBoard(){if(!ACC)return;const n=++B.n,l=$("#bList");
   try{const r=await rpc("leaderboard",{p_mode:null,p_period:B.per},true);if(n!==B.n)return;
     B.rows=r;drawBoard()}
   catch(e){if(n===B.n)l.innerHTML=`<p class="bempty">Classement indisponible sans connexion Internet.</p>`}}
@@ -150,7 +156,7 @@ let day={};
 async function loadDay(){if(!pseudo){day={};return}try{day=await rpc("my_day")||{};window.dispatchEvent(new Event("cocorico-compte"))}catch(e){}}
 /* replié : le podium et la ligne du joueur ; déplié : les 10 premiers */
 function drawBoard(){const all=B.rows,r=B.open?all:all.filter(x=>x.place<=3||x.me),top=Math.min(10,all.length);
-  $("#bList").innerHTML=all.length?`<ol class="blist">${r.map((x,i)=>`${i&&x.place>r[i-1].place+1?'<li class="bgap" aria-hidden="true">…</li>':""}<li class="${x.me?"me":""}"><b class="bp p${x.place}">${x.place}</b>${face(x.pseudo,x.avatar)}<span class="bn">${esc(x.pseudo)}${x.me?" <small>(vous)</small>":""}</span><b class="bs">${nf(x.points)} <small>pts</small></b></li>`).join("")}</ol>${all.length>3?`<button class="alink" id="bMore" aria-expanded="${B.open}">${B.open?"Réduire":`Voir les ${top} premiers`}</button>`:""}`:`<p class="bempty">Personne n'a encore joué ${{day:"aujourd'hui",week:"cette semaine",all:"pour le moment"}[B.per]}. La première place est libre !</p>`}
+  $("#bList").innerHTML=all.length?`<ol class="blist">${r.map((x,i)=>`${i&&x.place>r[i-1].place+1?'<li class="bgap" aria-hidden="true">…</li>':""}<li class="${x.me?"me":""}"><b class="bp p${x.place}">${x.place}</b>${face(x.pseudo,x.avatar)}<span class="bn">${esc(x.pseudo)}${x.me?" <small>(vous)</small>":""}</span><b class="bs">${nf(x.points)} <small>pts</small></b>${JEUX[x.jeu]?`<small class="bj">Meilleur jeu : ${JEUX[x.jeu]}, ${x.reussite} %</small>`:""}</li>`).join("")}</ol>${all.length>3?`<button class="alink" id="bMore" aria-expanded="${B.open}">${B.open?"Réduire":`Voir les ${top} premiers`}</button>`:""}`:`<p class="bempty">Personne n'a encore joué ${{day:"aujourd'hui",week:"cette semaine",all:"pour le moment"}[B.per]}. La première place est libre !</p>`}
 window.addEventListener("hashchange",()=>{if(location.hash==="#accueil")loadBoard();if(location.hash==="#quiz")loadDay()});
 
 /* ---------- Lien avec le quiz ---------- */
@@ -158,15 +164,16 @@ window.Classement={
   changed(){if(!sess)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(sync,2500)},
   synced:()=>!!sess&&syncOk,
   day:z=>pseudo?day[z]:0,
-  note:(zone,n,mix)=>`${pseudo?`Cette partie compte au classement : jusqu'à ${nf(n*(zone==="ALL"?150:75)/(mix?1:2))} points.${mix?"":" En « Mixte », ce serait le double."}`:"Connectez-vous depuis l'accueil pour que vos parties comptent au classement."} ${HELP}`,
+  /* tout : nom du choix qui mélange les questions */
+  note:(zone,n,mix,tout="Mixte")=>`${pseudo?`Cette partie compte au classement : jusqu'à ${nf(n*(zone==="ALL"||JEUX[zone]?150:75)/(mix?1:2))} points.${mix?"":` En « ${tout} », ce serait le double.`}`:`<button class="alink" data-compte="1">${sess?"Choisissez un pseudo":"Connectez-vous"}</button> pour que vos parties comptent au classement.`} ${HELP}`,
   start:(mode,zone,mix)=>pseudo?rpc("start_game",{p_mode:mode,p_zone:zone,p_mixte:mix}).then(id=>({id}),err=>({err})):null,
   async finish(game,answers,el){
     if(!game){el.innerHTML=`<button class="btn">${sess?"Choisir un pseudo":"Se connecter"}</button><span>pour que vos prochaines parties comptent au classement.</span>`;el.firstChild.onclick=openAcc;return}
     el.textContent="Enregistrement du score…";
     const g=await game;
     try{if(g.err)throw g.err;const r=await rpc("submit_game",{p_id:g.id,p_answers:answers});
-      day=r.day;const best=day[r.zone],total=Object.values(day).reduce((a,b)=>a+b,0),k=Object.keys(day).length;
-      el.innerHTML=`<b class="qpts">${nf(r.points)} points</b><p>${best>r.points?`Votre meilleure partie du jour ici reste à ${nf(best)} points : c'est elle qui compte.<br>`:""}Total du jour : <b>${nf(total)} points</b>${k>1?` sur ${k} zones`:""}. Vous êtes ${ord(r.place)}.</p><a href="#accueil">Voir le classement</a>${HELP}`;setPer("day")}
+      day=r.day;const best=day[r.zone],total=Object.values(day).reduce((a,b)=>a+b,0);
+      el.innerHTML=`<b class="qpts">${nf(r.points)} points</b><p>${best>r.points?`Votre meilleure partie du jour ici reste à ${nf(best)} points : c'est elle qui compte.<br>`:""}Total du jour : <b>${nf(total)} points</b>${Object.keys(day).length>1?", tous jeux réunis":""}. Vous êtes ${ord(r.place)}.</p><a href="${ACC?"":"./"}#accueil">Voir le classement</a>${HELP}`;if(ACC)setPer("day")}
     catch(e){el.innerHTML=`<span>Score non enregistré. ${say(e)}</span>`;
       if(g.id&&e.code==="reseau"){el.insertAdjacentHTML("beforeend",`<button class="btn">Réessayer</button>`);el.lastChild.onclick=()=>Classement.finish(game,answers,el)}}}};
 
