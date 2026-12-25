@@ -73,10 +73,10 @@ window.JEU.photos={
   "licu": "https://creativecommons.org/licenses/by-sa/3.0"
  },
  "Langres": {
-  "u": "photos/fromages/langres.jpg",
-  "v": "photos/fromages/langres-mini.jpg",
-  "a": "Pierre-Yves Beaudouin",
-  "src": "https://commons.wikimedia.org/wiki/File:Langres_%C3%A0_la_coupe_04.jpg",
+  "u": "photos/fromages/langres.jpg?2",
+  "v": "photos/fromages/langres-mini.jpg?2",
+  "a": "Myrabella",
+  "src": "https://commons.wikimedia.org/wiki/File:Langres_fromage_AOP_coupe.jpg",
   "lic": "CC BY-SA 4.0",
   "licu": "https://creativecommons.org/licenses/by-sa/4.0"
  },

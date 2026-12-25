@@ -16,11 +16,12 @@
 <meta property="og:image" content="https://cocorico.thomaslamart.fr/partage.jpg">
 <link rel="icon" type="image/png" href="logo-petit.png">
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="jeu.css?v=11">
+<link rel="stylesheet" href="jeu.css?v=13">
 <link rel="stylesheet" href="classement.css?v=2">
 </head>
 <body>
 <header class="top"><div class="topin">
+  <a class="home" href="./#accueil"><span aria-hidden="true">←</span> Accueil</a>
   <a class="brand" href="./#accueil" aria-label="Cocorico, retour à l'accueil"><img src="logo-petit.png" alt="" width="40" height="40"><span>Cocorico<small>Nos vins</small></span></a>
   <nav class="tabs" aria-label="Sections"><button data-view="apprendre" aria-pressed="true">Apprendre</button><button data-view="jouer" aria-pressed="false">Jouer</button></nav>
   <div class="gprog"><span><b id="gN">0</b> / <span id="gT">50</span><span class="gpl"> maîtrisés</span></span><div class="bar"><i id="gB" style="transform:scaleX(0)"></i></div></div>
@@ -28,16 +29,16 @@
 <main>
 <section id="v-apprendre"><div class="ex">
   <div class="map" id="exMap"></div>
-  <div class="card side"><div class="sidetop"><div class="seg" role="group" aria-label="Classer par"><button data-tab="lieu" aria-pressed="true">Vignobles</button><button data-tab="trait" aria-pressed="false">Cépages</button></div></div><div class="fiche" id="fiche"></div></div>
+  <div class="card side"><div class="sidetop"><div class="seg" role="group" aria-label="Classer par"><button data-tab="lieu" aria-pressed="true">Régions</button><button data-tab="trait" aria-pressed="false">Cépages</button></div></div><div class="fiche" id="fiche"></div></div>
 </div></section>
 <section id="v-jouer" hidden><div class="qwrap" id="quiz"></div></section>
 <footer class="foot">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.<br>Zones simplifiées. Sources : INAO ; Champagne et Cassis, © les contributeurs d'<a class="in" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br><a href="confidentialite.html">Confidentialité et mentions légales</a></footer>
 </main>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="data/vins.js"></script>
+<script src="data/vins.js?v=13"></script>
 <script src="data/vins-carte.js"></script>
-<script src="classement.js?v=2"></script>
-<script src="jeu.js?v=11"></script>
+<script src="classement.js?v=3"></script>
+<script src="jeu.js?v=13"></script>
 </body>
 </html>

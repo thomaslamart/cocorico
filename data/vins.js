@@ -7,15 +7,18 @@
    code : 1 = question sur le cépage ; 0 = pas de question (assemblage sans dominante nette) ; 2 = pas de question (le nom donne la réponse). */
 window.JEU={
   cle:"cocorico-vins-v1",nom:"Nos vins",
-  mots:{lieu:"vignoble",lieux:"Vignobles",Lieu:"Vignoble",trait:"cépage",traits:"Cépages",objet:"vin",objets:"vins",
-    qLieu:"Dans quel vignoble est-il produit ?",aLieu:"Cliquez le vignoble sur la carte.",aLieuT:"Touchez le vignoble sur la carte.",
+  mots:{lieu:"région",lieux:"Régions",Lieu:"Région",trait:"cépage",traits:"Cépages",objet:"vin",objets:"vins",
+    qLieu:"De quelle région vient-il ?",aLieu:"De quelle région vient-il ? Cliquez sur la carte.",aLieuT:"De quelle région vient-il ? Touchez la carte.",
+    aPoint:"Où est-il produit ? Cliquez sur le bon point.",aPointT:"Où est-il produit ? Touchez le bon point.",qFiche:"Quel est ce vin ?",
+    cherche:"Rechercher : chablis, merlot, Loire…",chercheL:"Rechercher un vin",rien:"Aucun vin ne correspond.",
     qTrait:"Quel est son cépage principal ?",qObjet:"Quel vin est surtout fait avec ce cépage ?",
-    surtout:"surtout du cépage",choix:"Choisissez un vignoble",choixT:"Choisissez un cépage",
-    partout:"Il est produit dans tout le vignoble, il n'a donc pas de point sur la carte.",gout:"Dans le verre",
-    intro:"Cliquez sur la carte ou sur un nom, puis sur un vin pour lire sa fiche. Passez sur « Cépages » pour voir où pousse chaque raisin.",
+    surtout:"surtout du cépage",choix:"Choisissez une région",choixT:"Choisissez un cépage",
+    partout:"Il est produit dans toute la région, il n'a donc pas de point sur la carte.",gout:"Dans le verre",
+    intro:"Ouvrez une région pour voir ses vins, puis un vin pour lire sa fiche.",
     introT:"Le cépage, c'est la variété de raisin. C'est lui qui donne une grande partie du goût.",
     essentiel:"L'essentiel",astuce:"Pour s'en souvenir",memoire:"M'entraîner de mémoire",traitsP:"Cépages principaux",traitsS:"On trouve aussi",listeObjets:"Les reconnaître",etiquette:"Sur l'étiquette",listeAutres:"Pour aller plus loin",listeTrait:"Les vins où il domine",traitLieu:"On le trouve en"},
-  modes:{lieu:["Trouver sur la carte","Un vin s'affiche : cliquez son vignoble."],trait:["Le bon cépage","Reliez chaque vin à son raisin, parmi 4 choix."],mix:["Tout mélanger","La carte et les cépages, en alternance."]},
+  parRegion:true, /* le quiz peut porter sur une seule région */
+  modes:{fiche:["Quel est ce vin ?","Une description, quatre noms."],lieu:["Trouver sur la carte","Un vin s'affiche : montrez d'où il vient."],trait:["Le bon cépage","Reliez chaque vin à son raisin, parmi 4 choix."],mix:["Tout mélanger","Tous les types de questions, à tour de rôle."]},
   types:{r:"Raisins noirs",b:"Raisins blancs"},
   lieux:{
     ALS:{n:"Alsace",p:[7.75,48.3,"start"],c:"#f2d36b",t:["riesling","gewurztraminer","pinot gris","muscat","pinot blanc","sylvaner","pinot noir","chardonnay","savagnin"],m:7,x:"Entre les Vosges et le Rhin, le pays des blancs et des cépages.",
